@@ -1,0 +1,105 @@
+{
+ "vh0tnl": {
+  "default": {
+   "initial": {
+    "opacity": 0.001,
+    "rotate": 0,
+    "rotateX": 0,
+    "rotateY": 0,
+    "scale": 1.1,
+    "skewX": 0,
+    "skewY": 0,
+    "x": 0,
+    "y": 0
+   },
+   "animate": {
+    "opacity": 1,
+    "rotate": 0,
+    "rotateX": 0,
+    "rotateY": 0,
+    "scale": 1,
+    "skewX": 0,
+    "skewY": 0,
+    "transition": {
+     "delay": 0,
+     "duration": 0.7,
+     "ease": [
+      0.44,
+      0,
+      0.56,
+      1
+     ],
+     "type": "tween"
+    },
+    "x": 0,
+    "y": 0
+   }
+  }
+ },
+ "1j3l1kq": {
+  "default": {
+   "initial": {
+    "opacity": 0.001,
+    "rotate": 0,
+    "rotateX": 0,
+    "rotateY": 0,
+    "scale": 1,
+    "skewX": 0,
+    "skewY": 0,
+    "x": 0,
+    "y": 30
+   },
+   "animate": {
+    "opacity": 1,
+    "rotate": 0,
+    "rotateX": 0,
+    "rotateY": 0,
+    "scale": 1,
+    "skewX": 0,
+    "skewY": 0,
+    "transition": {
+     "damping": 76,
+     "delay": 0,
+     "mass": 1,
+     "stiffness": 351,
+     "type": "spring"
+    },
+    "x": 0,
+    "y": 0
+   }
+  }
+ },
+ "1lvydim": {
+  "default": {
+   "initial": {
+    "opacity": 0.001,
+    "rotate": 0,
+    "rotateX": 0,
+    "rotateY": 0,
+    "scale": 1,
+    "skewX": 0,
+    "skewY": 0,
+    "x": 0,
+    "y": 30
+   },
+   "animate": {
+    "opacity": 1,
+    "rotate": 0,
+    "rotateX": 0,
+    "rotateY": 0,
+    "scale": 1,
+    "skewX": 0,
+    "skewY": 0,
+    "transition": {
+     "damping": 76,
+     "delay": 0,
+     "mass": 1,
+     "stiffness": 351,
+     "type": "spring"
+    },
+    "x": 0,
+    "y": 0
+   }
+  }
+ }
+}
