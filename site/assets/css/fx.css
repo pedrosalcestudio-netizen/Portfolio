@@ -1,0 +1,130 @@
+/* Efeitos do site: animações, hovers e card de projeto.
+   Os valores de animação vêm do Framer original (animacoes/*.json). */
+
+:root {
+  /* Mola do Framer: stiffness 351, damping 76, mass 1 (~1,5 s para assentar) */
+  --ease-spring: linear(0, 0.223, 0.4342, 0.5894, 0.7013, 0.7832, 0.8427, 0.8856, 0.9169, 0.9397, 0.9562, 0.9682, 0.9769, 0.9832, 0.9878, 0.9911, 0.9936, 0.9953, 0.9966, 0.9975, 0.9982, 0.9987, 0.9991, 0.9993, 1);
+  --spring-dur: 1.55s;
+  --ease-zoom: cubic-bezier(0.44, 0, 0.56, 1);
+  --slash-gray: rgb(102, 112, 133);
+}
+
+/* ---------- Animações de entrada ----------
+   html.fx só existe quando o JavaScript roda: sem JS, tudo aparece normalmente. */
+html.fx [data-fx="up"],
+html.fx [data-fx="reveal"] {
+  opacity: 0.001;
+  translate: 0 30px;
+}
+html.fx [data-fx="zoom"] {
+  opacity: 0.001;
+  scale: 1.1;
+}
+html.fx [data-fx].fx-in {
+  opacity: 1;
+  translate: none;
+  scale: none;
+  transition:
+    opacity var(--spring-dur) var(--ease-spring) var(--fx-delay, 0s),
+    translate var(--spring-dur) var(--ease-spring) var(--fx-delay, 0s);
+}
+html.fx [data-fx="zoom"].fx-in {
+  transition:
+    opacity 0.7s var(--ease-zoom) var(--fx-delay, 0s),
+    scale 0.7s var(--ease-zoom) var(--fx-delay, 0s);
+}
+
+/* Parallax: o JS só mexe em `translate`, preservando o transform do layout */
+[data-speed] { will-change: translate; }
+
+/* ---------- Menu do topo ---------- */
+.navlink { transition: opacity 0.25s ease; }
+.navgroup:has(.navlink:hover) .navlink:not(:hover) { opacity: 0.5; }
+.nav-slash { position: relative; }
+.navlink:hover .nav-slash { --framer-text-color: rgb(255, 255, 255) !important; }
+.navlink:hover .nav-slash::after {
+  content: "/";
+  animation: slash-blink 0.7s steps(1, end) infinite;
+}
+@keyframes slash-blink {
+  0%, 65% { opacity: 1; }
+  66%, 100% { opacity: 0.15; }
+}
+
+/* Links do rodapé */
+.footlink { transition: opacity 0.25s ease; }
+.footlink:hover { opacity: 0.66; }
+
+/* Botão branco ("Back Home"): "//" entra na frente, piscando */
+.btn-slash p::before {
+  content: "//";
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  width: 0;
+  opacity: 0;
+  color: var(--slash-gray);
+  transition: width 0.2s ease, margin 0.2s ease;
+}
+.btn-slash:hover p::before {
+  width: 1em;
+  margin-right: 0.2em;
+  opacity: 1;
+  animation: slash-blink 0.7s steps(1, end) 0.15s infinite;
+}
+
+/* Botão do formulário */
+form button, form input[type="submit"] { transition: background-color 0.2s ease; }
+form button:hover, form input[type="submit"]:hover { background-color: rgb(240, 241, 245) !important; }
+
+/* ---------- Card de projeto ----------
+   O nome é ancorado no canto inferior esquerdo e escala com o card
+   (container queries), então fica no lugar em qualquer largura de tela. */
+.pcard { position: relative; display: block; }
+.pcard img { transition: filter 0.45s ease; }
+/* A imagem do card fica numa moldura de 1309 px centralizada (layout do Framer).
+   A área visível é a interseção: min(largura do card, 1309 px), no centro. */
+.pcard-ov {
+  --frame-w: 1309px;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: min(100%, var(--frame-w));
+  margin-left: calc(min(100%, var(--frame-w)) / -2);
+  container-type: inline-size;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.45) 35%, rgba(0, 0, 0, 0) 70%);
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+.pcard-title {
+  position: absolute;
+  left: clamp(18px, 5cqw, 72px);
+  bottom: clamp(18px, 5cqw, 72px);
+  font-family: "Inter Display", "Inter Display Placeholder", sans-serif;
+  font-weight: 700;
+  font-size: clamp(22px, 3.2cqw, 56px);
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+  color: #fff;
+  max-width: 90%;
+  translate: 0 14px;
+  transition: translate 0.5s var(--ease-spring);
+}
+@media (hover: hover) {
+  .pcard:hover img { filter: grayscale(1); }
+  .pcard:hover .pcard-ov { opacity: 1; }
+  .pcard:hover .pcard-title { translate: none; }
+}
+/* Telas de toque não têm hover: o nome fica sempre visível */
+@media (hover: none) {
+  .pcard-ov { opacity: 1; background: linear-gradient(to top, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0) 45%); }
+  .pcard-title { translate: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.fx [data-fx] { opacity: 1 !important; translate: none !important; scale: none !important; }
+  .navlink:hover .nav-slash::after, .btn-slash:hover p::before { animation: none; }
+}

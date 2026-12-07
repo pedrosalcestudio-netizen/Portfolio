@@ -4,6 +4,7 @@ Entrada: raw/rendered/*.html  (DOM final de cada página, já com tudo carregado
 Saída:   site/  (uma pasta por URL, com index.html, e assets locais)
 """
 import glob
+import json
 import os
 import re
 import urllib.parse
@@ -18,6 +19,28 @@ VIMEO_ID = '1215657582'
 _REND = os.path.join(ROOT, 'fonte-framer/renderizado')
 CURSOR_PAGES = {os.path.basename(f)[:-5]: 'framer-1hohkz2' in open(f, encoding='utf-8').read()
                 for f in glob.glob(os.path.join(_REND, '*.html'))}
+
+
+# Velocidades de parallax medidas no original (translateY = scrollY * fator)
+PARALLAX = {
+    'framer-1iylh33': 0.3, 'framer-67v1nd': 0.3, 'framer-vshutp': 0.3, 'framer-1erva3x': 0.3,  # topos (Hero)
+    'framer-jx2mu3': -0.1, 'framer-k3u5db': -0.1, 'framer-1id38xf': -0.1,  # blocos da home
+}
+
+# Nome mostrado no hover de cada card de projeto
+TITLES = {
+    'pt': {'vidya': 'Vidya Studio', 'cabeceo': 'Cabeceo', 'somos': 'Somos - Boutique Flats',
+           'só-meu': 'Só Meu', 'cambará': 'Cambará', 'japao': 'Japão / Korea'},
+    'en': {'vidya': 'Vidya Studio', 'cabeceo': 'Cabeceo', 'somos': 'Somos - Boutique Flats',
+           'só-meu': 'Só Meu', 'cambará': 'Cambará', 'japao': 'Japan / Korea'},
+}
+
+
+def appear_kind(cfg):
+    """Config do Framer -> ('up' | 'zoom', atraso em s)."""
+    init = cfg['initial']
+    delay = cfg['animate'].get('transition', {}).get('delay', 0) or 0
+    return ('zoom' if init.get('scale', 1) != 1 else 'up'), delay
 
 
 def page_url(name):
@@ -61,6 +84,12 @@ def build(name):
     soup = BeautifulSoup(html, 'html.parser')
     url = page_url(name)
 
+    # 0. Parâmetros das animações de entrada (antes de remover os scripts)
+    appear = {}
+    tag = soup.find('script', id='__framer__appearAnimationsContent')
+    if tag and tag.string:
+        appear = json.loads(tag.string)
+
     # 1. Tudo que é runtime do Framer, analytics e badge
     for s in soup.find_all('script'):
         s.decompose()
@@ -80,14 +109,28 @@ def build(name):
             continue
         c.extract()
 
-    # 1b. Estados iniciais das animações de entrada: sem o runtime, ficariam invisíveis.
-    #     Ficam no estado final; os parâmetros originais estão guardados em animacoes/.
+    # 1b. Animações de entrada: o estado inicial do Framer sai do HTML e vira um
+    #     atributo data-fx; o fx.css + site.js fazem a animação.
     for e in soup.find_all(style=True):
         st = e['style']
         st2 = re.sub(r'opacity:\s*0(?:\.001)?\s*;\s*transform:\s*[^;]*;?', '', st)
         st2 = re.sub(r'opacity:\s*0\.001\s*;?', '', st2)
-        if st2 != st:
-            e['style'] = st2.strip()
+        if st2 == st:
+            continue
+        e['style'] = st2.strip()
+        aid = e.get('data-framer-appear-id')
+        if aid and aid in appear:
+            kind, delay = appear_kind(appear[aid].get('default') or next(iter(appear[aid].values())))
+            e['data-fx'] = kind
+            if delay:
+                e['style'] = (e['style'] + f';--fx-delay:{delay}s').lstrip(';')
+        else:
+            e['data-fx'] = 'reveal'  # aparece ao entrar na tela
+
+    # 1c. Parallax
+    for cls, speed in PARALLAX.items():
+        for e in soup.select('.' + cls):
+            e['data-speed'] = str(speed)
     for l in soup.find_all('link', href=True):
         if 'unpkg.com' in l['href']:
             l.decompose()
@@ -162,9 +205,43 @@ def build(name):
         p = t.parent
         p.decompose() if p and p.name not in ('form', 'body') else t.extract()
 
-    # 9. Script do site novo
-    js = soup.new_tag('script', src='/assets/js/site.js', defer='')
-    soup.body.append(js)
+    # 8b. Cards de projeto: overlay com o nome
+    lang = 'en' if en else 'pt'
+    for a in soup.find_all('a', href=True):
+        m = re.fullmatch(r'(?:/en)?/projects/([^/]+)/', urllib.parse.unquote(a['href']))
+        if not m or not a.find('img'):
+            continue
+        a['class'] = (a.get('class') or []) + ['pcard']
+        ov = soup.new_tag('span', attrs={'class': 'pcard-ov', 'aria-hidden': 'true'})
+        t = soup.new_tag('span', attrs={'class': 'pcard-title'})
+        t.string = TITLES[lang].get(m.group(1), m.group(1))
+        ov.append(t)
+        a.append(ov)
+        if not a.get('aria-label'):
+            a['aria-label'] = TITLES[lang].get(m.group(1), m.group(1))
+
+    # 8c. Menu, rodapé e botões: classes para os hovers do fx.css
+    for group in soup.select('[data-framer-name="NAv"]'):
+        group['class'] = (group.get('class') or []) + ['navgroup']
+    for a in soup.select('a.framer-6d5YE'):
+        in_nav = a.find_parent(attrs={'data-framer-name': 'NAv'}) is not None
+        a['class'] = a['class'] + (['navlink'] if in_nav else ['footlink'])
+        if in_nav:
+            for p in a.find_all('p'):
+                if p.get_text(strip=True) == '/':
+                    p['class'] = (p.get('class') or []) + ['nav-slash']
+                    break
+    for a in soup.select('a.framer-Xt59g'):
+        a['class'] = a['class'] + ['btn-slash']
+
+    # 9. Estilos e scripts do site novo
+    head = soup.head
+    head.insert(0, BeautifulSoup('<script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)'
+                                 'document.documentElement.classList.add("fx")</script>', 'html.parser'))
+    for href in ('/assets/js/vendor/lenis.css', '/assets/css/fx.css'):
+        head.append(soup.new_tag('link', rel='stylesheet', href=href))
+    soup.body.append(soup.new_tag('script', src='/assets/js/vendor/lenis.min.js', defer=''))
+    soup.body.append(soup.new_tag('script', src='/assets/js/site.js', defer=''))
 
     out = rewrite_asset_urls(str(soup))
     # restos do Framer que não fazem sentido fora dele

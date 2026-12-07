@@ -64,9 +64,7 @@
   };
   var search = document.querySelector('input[type="text"]:not(form input)');
   if (search) {
-    var cards = Array.prototype.filter.call(document.querySelectorAll('a[href*="/projects/"]'), function (a) {
-      return /\/projects\/[^/]+\/?$/.test(decodeURIComponent(a.getAttribute('href')));
-    });
+    var cards = Array.prototype.slice.call(document.querySelectorAll('a.pcard'));
     search.addEventListener('input', function () {
       var q = search.value.trim().toLowerCase();
       cards.forEach(function (a) {
@@ -76,6 +74,59 @@
         box.style.display = !q || hay.indexOf(q) > -1 ? '' : 'none';
       });
     });
+  }
+
+  /* ---------- Rolagem suave (Lenis) ---------- */
+  var lenis = null;
+  if (!reduce && window.Lenis) {
+    lenis = new window.Lenis({ autoRaf: false, anchors: true });
+    document.documentElement.classList.add('lenis');
+  }
+
+  /* ---------- Parallax: translateY = scroll x fator (medido no original) ---------- */
+  var para = Array.prototype.map.call(document.querySelectorAll('[data-speed]'), function (el) {
+    return { el: el, k: parseFloat(el.getAttribute('data-speed')) || 0 };
+  });
+  var lastPara = -1;
+  function updateParallax() {
+    if (reduce || !para.length) return;
+    var y = window.scrollY;
+    if (y === lastPara) return;
+    lastPara = y;
+    for (var i = 0; i < para.length; i++) {
+      para[i].el.style.translate = '0 ' + (y * para[i].k).toFixed(2) + 'px';
+    }
+  }
+
+  function frame(t) {
+    if (lenis) lenis.raf(t);
+    updateParallax();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  /* ---------- Animações de entrada ---------- */
+  if (document.documentElement.classList.contains('fx')) {
+    // Ao carregar: tudo que é "up" ou "zoom"
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        document.querySelectorAll('[data-fx="up"], [data-fx="zoom"]').forEach(function (el) {
+          el.classList.add('fx-in');
+        });
+      });
+    });
+    // Ao entrar na tela: "reveal"
+    var reveals = document.querySelectorAll('[data-fx="reveal"]');
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) { en.target.classList.add('fx-in'); io.unobserve(en.target); }
+        });
+      }, { rootMargin: '0px 0px -8% 0px' });
+      reveals.forEach(function (el) { io.observe(el); });
+    } else {
+      reveals.forEach(function (el) { el.classList.add('fx-in'); });
+    }
   }
 
   /* Vídeos locais: garantir que tocam (iOS exige muted + playsinline) */
