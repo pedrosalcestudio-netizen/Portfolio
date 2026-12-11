@@ -16,7 +16,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RENDERED = os.path.join(ROOT, 'fonte-framer/html')  # HTML do servidor: tem os layouts desktop, tablet e mobile
 OUT = os.path.join(ROOT, 'site')
 VIMEO_ID = '1215657582'
-CONTACT_EMAIL = 'pedrosalge@gmail.com'  # e-mail que aparece no site original
+CONTACT_FILE = '/contato.txt'  # o endereço de destino fica só neste arquivo (editado pelo dono do site)
 _REND = os.path.join(ROOT, 'fonte-framer/renderizado')
 CURSOR_PAGES = {os.path.basename(f)[:-5]: 'framer-1hohkz2' in open(f, encoding='utf-8').read()
                 for f in glob.glob(os.path.join(_REND, '*.html'))}
@@ -196,8 +196,8 @@ def build(name):
     for form in soup.find_all('form'):
         form['name'] = 'contato'
         form['method'] = 'GET'
-        form['action'] = 'mailto:' + CONTACT_EMAIL
-        form['data-mailto'] = CONTACT_EMAIL
+        form['action'] = '#'
+        form['data-contact-file'] = CONTACT_FILE
         for a in ('data-netlify', 'netlify-honeypot'):
             if form.has_attr(a):
                 del form[a]
