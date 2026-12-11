@@ -76,6 +76,20 @@
     });
   }
 
+  /* ---------- Formulário de contato: abre o e-mail já preenchido ---------- */
+  document.querySelectorAll('form[data-mailto]').forEach(function (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var en = /^\/en(\/|$)/.test(location.pathname);
+      var get = function (n) { var el = form.querySelector('[name="' + n + '"]'); return el ? el.value.trim() : ''; };
+      var name = get('Name'), email = get('Email');
+      var subject = (en ? 'Contact from portfolio' : 'Contato pelo portfólio') + (name ? ' — ' + name : '');
+      var body = (en ? 'Name: ' : 'Nome: ') + name + '\nE-mail: ' + email + '\n\n';
+      location.href = 'mailto:' + form.getAttribute('data-mailto') +
+        '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    });
+  });
+
   /* ---------- Rolagem suave (Lenis) ---------- */
   var lenis = null;
   if (!reduce && window.Lenis) {

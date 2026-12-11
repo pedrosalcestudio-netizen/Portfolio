@@ -24,7 +24,9 @@ Português e inglês (`/en/...`): home, projetos, contato, 6 trabalhos (vidya, c
 
 ## Publicação
 
-Configurado para Netlify (`netlify.toml` publica a pasta `site/`). O formulário de contato usa Netlify Forms; as mensagens aparecem no painel da Netlify em *Forms*.
+Cloudflare Pages, conectado a este repositório: cada envio para `main` publica o site. Configuração: sem comando de build, pasta de saída `site`. Limite da Cloudflare: 25 MiB por arquivo (o vídeo do Cabeceo foi recomprimido; o original está em `originais/video/`).
+
+O formulário de contato abre o e-mail do visitante já preenchido (`CONTACT_EMAIL` em `ferramentas/build.py`).
 
 ## Vídeo do Vimeo
 

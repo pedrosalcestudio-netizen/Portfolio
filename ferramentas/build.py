@@ -16,6 +16,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RENDERED = os.path.join(ROOT, 'fonte-framer/html')  # HTML do servidor: tem os layouts desktop, tablet e mobile
 OUT = os.path.join(ROOT, 'site')
 VIMEO_ID = '1215657582'
+CONTACT_EMAIL = 'pedrosalge@gmail.com'  # e-mail que aparece no site original
 _REND = os.path.join(ROOT, 'fonte-framer/renderizado')
 CURSOR_PAGES = {os.path.basename(f)[:-5]: 'framer-1hohkz2' in open(f, encoding='utf-8').read()
                 for f in glob.glob(os.path.join(_REND, '*.html'))}
@@ -190,15 +191,16 @@ def build(name):
                 o['selected'] = ''
             sel.append(o)
 
-    # 8. Formulário de contato (Netlify Forms)
+    # 8. Formulário de contato: sem servidor, abre o e-mail do visitante já preenchido
+    #    (site.js). Para trocar por um serviço de formulário, mude action/method aqui.
     for form in soup.find_all('form'):
         form['name'] = 'contato'
-        form['method'] = 'POST'
-        form['action'] = '/obrigado/' if not name.startswith('en') else '/en/obrigado/'
-        form['data-netlify'] = 'true'
-        form['netlify-honeypot'] = 'website'
-        hidden = soup.new_tag('input', type='hidden', attrs={'name': 'form-name', 'value': 'contato'})
-        form.insert(0, hidden)
+        form['method'] = 'GET'
+        form['action'] = 'mailto:' + CONTACT_EMAIL
+        form['data-mailto'] = CONTACT_EMAIL
+        for a in ('data-netlify', 'netlify-honeypot'):
+            if form.has_attr(a):
+                del form[a]
         for i in form.find_all('input', attrs={'name': 'framer-noscript'}):
             i.decompose()
     for t in soup.find_all(string=re.compile('Enable JavaScript to submit this form')):
