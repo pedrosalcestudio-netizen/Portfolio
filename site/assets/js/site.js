@@ -117,6 +117,7 @@
   var lenis = null;
   if (!reduce && window.Lenis) {
     lenis = new window.Lenis({ autoRaf: false, anchors: true });
+    window.lenis = lenis;
     document.documentElement.classList.add('lenis');
   }
 

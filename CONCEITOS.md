@@ -34,10 +34,16 @@ A física do site é *TudoPodeSerQualquerCoisa*: uma mesma coisa tomando várias
 
 | Aplicação | Status |
 |---|---|
-| Tipografia que muta (títulos, links, frase da marca) | no preview (v2, fase 1), aguardando aprovação |
-| Sobre mim: retrato em tiras, mapa de conexões, hora de São Paulo | no preview (v2, fase 1), aguardando aprovação |
-| Cards com título grande e cursor "ver" | proposta |
-| Projetos em lista, imagem como recorte seguindo o mouse | proposta |
-| Transição entre páginas com papel rasgado; card que vira topo do projeto | proposta |
-| Rodapé: recortes de palavras ao passar o mouse no pôster | proposta |
-| Próximo projeto que se expande e navega sozinho (P&B) | proposta |
+| Tipografia que muta (títulos, links, frase da marca) | no ar (v2) |
+| Sobre mim: retrato em tiras, mapa de conexões, hora de São Paulo | no ar (v2) |
+| Cards com título grande e cursor "ver" | no ar (v2), aguardando aprovação |
+| Projetos em lista, imagem como recorte seguindo o mouse | no ar (v2), aguardando aprovação |
+| Transição entre páginas com papel rasgado; card que vira topo do projeto | no ar (v2), aguardando aprovação |
+| Rodapé: recortes de palavras ao passar o mouse no pôster | no ar (v2), aguardando aprovação |
+| Próximo projeto que se expande e navega sozinho (P&B) | no ar (v2), aguardando aprovação |
+
+## Ajustes pedidos (v2)
+
+- Menu e logo: nada de cores invertidas. Ficam só em preto ou branco, escolhidos pelo contraste com o que está atrás (imagem, vídeo ou cor), parte por parte.
+- Títulos dentro dos projetos podem usar tipografia mista (Inter Display + Sentient itálico), sempre em preto.
+- Próximo projeto: em vez de navegar sozinho, a capa (P&B) ganha cor no hover e, ao clicar, cresce até virar o topo do projeto seguinte (transição entre páginas).

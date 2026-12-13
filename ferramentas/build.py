@@ -73,7 +73,7 @@ def header_html(name, lang):
         return f'<a class="navlink" href="{pre}{href}"{aria}><span class="nav-slash">/</span><span data-mutate-hover>{label}</span></a>'
     q = urllib.parse.quote
     pt_href, en_href = q(path), q('/en' + path)
-    return (f'<header class="sn" data-scroll-nav>'
+    return (f'<header class="sn" data-scroll-nav data-tone>'
             f'<a class="sn-logo" href="{pre}/" aria-label="{t["home_label"]}">'
             f'<img src="/assets/img/logo-pedrosalce-branco.png" alt="Pedro Salce" width="1780" height="808"></a>'
             f'<nav class="sn-links navgroup" aria-label="{t["nav"]}">'
@@ -101,8 +101,8 @@ def footer_html(name, lang):
             f'<a href="{PHONE_WA}" target="_blank" rel="noopener">{PHONE_LABEL}</a></div>')
     cta = '' if is_contact else f'<a class="sf-cta" href="{pre}/contact/"><span data-mutate="in">{t["cta"]}</span></a>'
     poster = '' if is_project else (
-        f'<div class="sf-poster"><img class="sf-art" src="{POSTER_IMG}" alt="" loading="lazy" decoding="async">'
-        f'<img class="sf-logo" src="/assets/img/logo-pedrosalce-branco.png" alt="Pedro Salce" loading="lazy"></div>')
+        f'<div class="sf-poster" data-cutwords="{TAGWORDS[lang]}"><img class="sf-art" src="{POSTER_IMG}" alt="" loading="lazy" decoding="async">'
+        f'<img class="sf-logo" data-tone-solo src="/assets/img/logo-pedrosalce-branco.png" alt="Pedro Salce" loading="lazy"></div>')
     return (f'<footer class="sf{" sf--compact" if is_project else ""}">'
             f'<div class="sf-top">{cta}<div class="sf-cols">{cols}</div></div>'
             f'{poster}'
@@ -119,9 +119,12 @@ def next_project_html(name, lang):
         return ''
     nxt = PROJECT_ORDER[(PROJECT_ORDER.index(slug) + 1) % len(PROJECT_ORDER)]
     return (f'<nav class="pnext" aria-label="{t["next"]}">'
-            f'<a class="pnext-all" href="{pre}/projects/">{t["all"]}</a>'
             f'<a class="pnext-go" href="{pre}/projects/{urllib.parse.quote(nxt)}/">'
-            f'<span class="pnext-k">{t["next"]}</span><span class="pnext-t">{TITLES[lang][nxt]}</span></a></nav>')
+            f'<span class="pnext-k">{t["next"]}</span>'
+            f'<span class="pnext-t">{mix(lang, nxt, " data-mutate-hover")}</span>'
+            f'<span class="pnext-img"><img src="{COVERS[nxt]}" alt="" loading="lazy" decoding="async" '
+            f'style="view-transition-name:cover-{VT[nxt]}"></span></a>'
+            f'<a class="pnext-all" href="{pre}/projects/">{t["all"]}</a></nav>')
 
 
 def remove_component(soup, comp_class):
@@ -149,7 +152,46 @@ PROJ_CATS = {  # categorias de cada projeto (das páginas de projeto)
 }
 CAT_EN = {'social media': 'social media', 'branding': 'branding', 'tipografia': 'typography', 'embalagem': 'packaging',
           'identidade': 'identity', 'UX': 'UX', 'fotografia': 'photography', 'filmmaking': 'filmmaking'}
-COVERS = {}  # slug -> imagem de capa (preenchido a partir da home)
+COVERS = {  # slug -> imagem de capa (a mesma do topo de cada projeto)
+    'vidya': '/assets/img/L8WuWYV5PIHhZUVl8rM03hQkiA.png', 'cabeceo': '/assets/img/jn2MbVztY20DbFg2Nte5d7UEbjY.png',
+    'somos': '/assets/img/G01BP7kN4joJtKGjM7RuVOmO5Y.png', 'só-meu': '/assets/img/GQKAhrE5AAzJKH28ZuQoRg2q8U.png',
+    'cambará': '/assets/img/3PF5bRzKtfsiBeCMnwBvYACvaA.png', 'japao': '/assets/img/oh3Vk7lBx0wCFASztZkv1f0blE.png',
+}
+# Títulos em tipografia mista: grotesca + Sentient itálico (só as duas do guia)
+TITLES_MIX = {
+    'pt': {'vidya': 'Vidya <em>Studio</em>', 'cabeceo': 'Cabe<em>ceo</em>', 'somos': 'Somos <em>Boutique Flats</em>',
+           'só-meu': 'Só <em>Meu</em>', 'cambará': 'Cam<em>bará</em>', 'japao': 'Japão / <em>Korea</em>'},
+    'en': {'vidya': 'Vidya <em>Studio</em>', 'cabeceo': 'Cabe<em>ceo</em>', 'somos': 'Somos <em>Boutique Flats</em>',
+           'só-meu': 'Só <em>Meu</em>', 'cambará': 'Cam<em>bará</em>', 'japao': 'Japan / <em>Korea</em>'},
+}
+VT = {'vidya': 'vidya', 'cabeceo': 'cabeceo', 'somos': 'somos', 'só-meu': 'someu', 'cambará': 'cambara', 'japao': 'japao'}
+LIST_UI = {'pt': {'grid': 'grade', 'list': 'lista', 'view': 'Ver projetos em'},
+           'en': {'grid': 'grid', 'list': 'list', 'view': 'View projects as'}}
+
+
+TAGWORDS = {'pt': 'Tudo|Pode|Ser|Qualquer|Coisa', 'en': 'Anything|Can|Be|Everything'}
+
+
+def mix(lang, slug, attrs=''):
+    return f'<span class="tmix"{attrs}>{TITLES_MIX[lang].get(slug, TITLES[lang].get(slug, slug))}</span>'
+
+
+def projects_list_html(lang):
+    pre = '/en' if lang == 'en' else ''
+    u = LIST_UI[lang]
+    rows = ''
+    for i, sl in enumerate(PROJECT_ORDER):
+        cats = PROJ_CATS[sl] if lang == 'pt' else [CAT_EN[c] for c in PROJ_CATS[sl]]
+        rows += (f'<li><a class="pl-row" href="{pre}/projects/{urllib.parse.quote(sl)}/" data-cover="{COVERS[sl]}">'
+                 f'<span class="pl-t">{mix(lang, sl, " data-mutate-hover")}</span>'
+                 f'<span class="pl-c">{" / ".join(cats)}</span>'
+                 f'<span class="pl-thumb" aria-hidden="true"><img src="{COVERS[sl]}" alt="" loading="lazy" decoding="async"></span></a></li>')
+    return (f'<div class="pv" role="group" aria-label="{u["view"]}">'
+            f'<button type="button" class="pv-b" data-view="grid" aria-pressed="true">{u["grid"]}</button>'
+            f'<span aria-hidden="true">/</span>'
+            f'<button type="button" class="pv-b" data-view="list" aria-pressed="false">{u["list"]}</button></div>'
+            f'<ul class="pl">{rows}</ul>'
+            f'<span class="pl-float" aria-hidden="true"><img src="{COVERS[PROJECT_ORDER[0]]}" alt="" decoding="async"></span>')
 ABOUT = {
     'pt': {'title': 'quem s<span class="brand-em">ou eu?</span>', 'tag': 'Tudo<em class="brand-em">Pode</em>SerQualquerCoisa',
            'map': 'uma coisa leva a <span class="brand-em">outra</span>', 'now': 'agora em São Paulo,',
@@ -378,8 +420,11 @@ def build(name):
         a['class'] = (a.get('class') or []) + ['pcard']
         ov = soup.new_tag('span', attrs={'class': 'pcard-ov', 'aria-hidden': 'true'})
         t = soup.new_tag('span', attrs={'class': 'pcard-title'})
-        t.string = TITLES[lang].get(m.group(1), m.group(1))
+        t.append(BeautifulSoup(mix(lang, m.group(1), ' data-mutate-hover'), 'html.parser'))
         ov.append(t)
+        if m.group(1) in VT:
+            cimg = a.find('img')
+            cimg['style'] = (cimg.get('style', '').rstrip(';') + ';view-transition-name:cover-' + VT[m.group(1)])
         a.append(ov)
         if not a.get('aria-label'):
             a['aria-label'] = TITLES[lang].get(m.group(1), m.group(1))
@@ -466,6 +511,27 @@ def build(name):
                 (wrap if wrap is not None and len(wrap.find_all(attrs={'data-framer-name': True})) <= 
                  len(extra.find_all(attrs={'data-framer-name': True})) + 1 else extra).decompose()
             secs[0].replace_with(BeautifulSoup(about_html('en' if en else 'pt', body), 'html.parser'))
+
+    # 8k. v2: páginas de projeto e lista de projetos
+    lang_k = 'en' if en else 'pt'
+    mproj = re.fullmatch(r'(?:en__)?projects__(.+)', name)
+    if mproj and mproj.group(1) in TITLES[lang_k]:
+        slug = mproj.group(1)
+        for ptx in soup.find_all('p', class_='framer-text'):
+            if ptx.get_text(strip=True) == TITLES[lang_k][slug] and ptx.find_parent(class_=re.compile('q9t1sx')):
+                ptx.clear()
+                ptx.append(BeautifulSoup(mix(lang_k, slug), 'html.parser'))
+                ptx['class'] = ptx['class'] + ['ptitle']
+                ptx['data-mutate'] = 'in'
+        hero = soup.find(attrs={'data-framer-name': 'Hero'})
+        if hero is not None and hero.find('img') is not None:
+            himg = hero.find('img')
+            himg['style'] = himg.get('style', '').rstrip(';') + ';view-transition-name:cover-' + VT[slug]
+    if name in ('projects', 'en__projects'):
+        grid = soup.select_one('.framer-4onkqf')
+        if grid is not None:
+            grid['class'] = grid['class'] + ['pgrid']
+            grid.insert_before(BeautifulSoup(projects_list_html(lang_k), 'html.parser'))
 
     # 8e. Menu e rodapé próprios (substituem os do Framer)
     lang_ = 'en' if en else 'pt'
