@@ -77,7 +77,7 @@ def header_html(name, lang):
             f'<a class="sn-logo" href="{pre}/" aria-label="{t["home_label"]}">'
             f'<img src="/assets/img/logo-pedrosalce-branco.png" alt="Pedro Salce" width="1780" height="808"></a>'
             f'<nav class="sn-links navgroup" aria-label="{t["nav"]}">'
-            f'{link("/", t["home"], "")}{link("/projects/", t["projects"], "projects")}{link("/contact/", t["contact"], "contact")}'
+            f'{link("/", t["home"], "")}{link("/#projects", t["projects"], "projects")}{link("/contact/", t["contact"], "contact")}'
             f'</nav>'
             f'<div class="sn-lang" aria-label="Idioma / Language">'
             f'<a href="{pt_href}" hreflang="pt-BR"{" aria-current=\"true\"" if lang == "pt" else ""}>PT</a>'
@@ -93,7 +93,7 @@ def footer_html(name, lang):
     is_project = path.startswith('/projects/') and path != '/projects/'
     is_contact = path == '/contact/'
     cols = (f'<div class="sf-col"><p class="sf-h">{t["h_nav"]}</p>'
-            f'<a href="{pre}/">/ {t["home"]}</a><a href="{pre}/projects/">/ {t["projects"]}</a><a href="{pre}/contact/">/ {t["contact"]}</a></div>'
+            f'<a href="{pre}/">/ {t["home"]}</a><a href="{pre}/#projects">/ {t["projects"]}</a><a href="{pre}/contact/">/ {t["contact"]}</a></div>'
             f'<div class="sf-col"><p class="sf-h">{t["h_social"]}</p>'
             f'<a href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a><a href="{BEHANCE}" target="_blank" rel="noopener">Behance</a></div>'
             f'<div class="sf-col"><p class="sf-h">{t["h_contact"]}</p>'
@@ -124,7 +124,7 @@ def next_project_html(name, lang):
             f'<span class="pnext-t">{mix(lang, nxt, " data-mutate-hover")}</span>'
             f'<span class="pnext-img"><img src="{COVERS[nxt]}" alt="" loading="lazy" decoding="async" '
             f'style="view-transition-name:cover-{VT[nxt]}"></span></a>'
-            f'<a class="pnext-all" href="{pre}/projects/">{t["all"]}</a></nav>')
+            f'<a class="pnext-all" href="{pre}/#projects">{t["all"]}</a></nav>')
 
 
 def remove_component(soup, comp_class):
@@ -269,6 +269,7 @@ ABOUT = {
            'hint': 'hover or tap to see the connections'},
 }
 PORTRAIT = '/assets/img/retrato-web.jpg'
+BALLOONS = '/assets/img/baloes-recorte.jpg'
 NEWSPAPER = '/assets/img/0iqsZX4C22t0HfsO0cTWRbQjh4.png'
 
 
@@ -308,7 +309,8 @@ def about_html(lang, body_text):
     return (f'<section id="about" class="ab" data-framer-name="About">'
             f'<img class="ab-bg" src="{NEWSPAPER}" alt="" aria-hidden="true" loading="lazy">'
             f'<div class="ab-grid">'
-            f'<figure class="ab-portrait" data-strips="7"><img src="{PORTRAIT}" alt="Pedro Salce" loading="lazy" decoding="async"></figure>'
+            f'<figure class="ab-portrait" data-strips="7"><img src="{PORTRAIT}" alt="Pedro Salce" loading="lazy" decoding="async">'
+            f'<span class="ab-float" aria-hidden="true"><img src="{BALLOONS}" alt="" loading="lazy" decoding="async"></span></figure>'
             f'<div class="ab-text">'
             f'<h2 class="ab-title" data-mutate="in">{a["title"]}</h2>'
             f'<p class="ab-tag" data-mutate="in">{a["tag"]}</p>'
@@ -702,3 +704,10 @@ if __name__ == '__main__':
         print(f'{n:32s} -> {os.path.relpath(out_path(n), OUT)}', ('RESTOU: ' + str(left[:3])) if left else '')
     shutil.rmtree(os.path.join(OUT, 'obrigado'), ignore_errors=True)
     shutil.rmtree(os.path.join(OUT, 'en', 'obrigado'), ignore_errors=True)
+    # A página de projetos saiu: o catálogo fica na home. Links antigos levam até ele.
+    for d, target in (('projects', '/#projects'), ('en/projects', '/en/#projects')):
+        open(os.path.join(OUT, d, 'index.html'), 'w', encoding='utf-8').write(
+            '<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex">'
+            f'<meta http-equiv="refresh" content="0; url={target}"><link rel="canonical" href="{SITE_URL}{target.split("#")[0]}">'
+            f'<script>location.replace("{target}")</script><title>Pedro Salce</title></head>'
+            f'<body style="background:#000"><a href="{target}" style="color:#fff">Pedro Salce</a></body></html>')

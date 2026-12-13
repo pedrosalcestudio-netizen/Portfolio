@@ -153,7 +153,17 @@
       strips.push({ el: s, dy: (i % 2 ? 1 : -1) * (60 + r * 110), rot: (r - 0.5) * 9 });
     }
     fig.classList.add('is-split');
-    return { fig: fig, strips: strips };
+    var fl = fig.querySelector('.ab-float');
+    if (fl) {
+      // borda rasgada irregular, como recorte de jornal
+      var rr = mulberry(77), pts = [], k;
+      for (k = 0; k <= 6; k++) pts.push((k * 16.66).toFixed(1) + '% ' + (rr() * 2.5).toFixed(1) + '%');
+      for (k = 1; k <= 13; k++) pts.push((95 + rr() * 5).toFixed(1) + '% ' + (k * 7.14).toFixed(1) + '%');
+      for (k = 6; k >= 0; k--) pts.push((k * 16.66).toFixed(1) + '% ' + (97.5 + rr() * 2.5).toFixed(1) + '%');
+      for (k = 13; k >= 1; k--) pts.push((rr() * 5).toFixed(1) + '% ' + (k * 7.14).toFixed(1) + '%');
+      fl.style.clipPath = 'polygon(' + pts.join(',') + ')';
+    }
+    return { fig: fig, strips: strips, float: fl };
   });
   function updatePortraits() {
     var vh = window.innerHeight;
@@ -164,6 +174,12 @@
         s.el.style.translate = '0 ' + ((1 - e) * s.dy).toFixed(1) + 'px';
         s.el.style.rotate = ((1 - e) * s.rot).toFixed(2) + 'deg';
       });
+      if (p.float) {
+        // o senhor sobe com os balões enquanto a página rola
+        var f = reduce ? 0.5 : Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)));
+        p.float.style.translate = '0 ' + (120 - f * 200).toFixed(1) + 'px';
+        p.float.style.rotate = (8 - f * 12).toFixed(2) + 'deg';
+      }
     });
   }
 
@@ -502,4 +518,32 @@
     var vis = words.filter(function (w) { var b = w.getBoundingClientRect(); return b.left > r.left + 220 && b.right < r.right; });
     if (vis.length) window.psMutate(vis[(Math.random() * vis.length) | 0], 6);
   }, 1600);
+})();
+
+/* Menu "projetos": rola até os trabalhos na home */
+(function () {
+  function target(a) {
+    var u = new URL(a.href, location.href);
+    if (!u.hash || u.pathname !== location.pathname) return null;
+    return document.querySelector(u.hash);
+  }
+  function go(el, smooth) {
+    var y = el.getBoundingClientRect().top + window.scrollY - 40;
+    if (window.lenis && smooth) window.lenis.scrollTo(y, { duration: 1.4 });
+    else window.scrollTo(0, y);
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href*="#"]');
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    var el = target(a);
+    if (!el) return;
+    e.preventDefault();
+    history.replaceState(null, '', a.getAttribute('href'));
+    go(el, true);
+  });
+  // chegando de outra página com /#projects
+  if (location.hash) {
+    var el = document.querySelector(location.hash);
+    if (el) window.addEventListener('load', function () { setTimeout(function () { go(el, false); }, 60); });
+  }
 })();

@@ -48,3 +48,5 @@ A física do site é *TudoPodeSerQualquerCoisa*: uma mesma coisa tomando várias
 - Títulos dentro dos projetos podem usar tipografia mista (Inter Display + Sentient itálico), sempre em preto.
 - Próximo projeto: em vez de navegar sozinho, a capa (P&B) ganha cor no hover e, ao clicar, cresce até virar o topo do projeto seguinte (transição entre páginas).
 - Mapa "uma coisa leva a outra" substituído por uma faixa "meu trabalho / my work" com as palavras-chave passando (algumas mutam enquanto passam). As categorias foram para dentro dos cards, embaixo do nome: no computador aparecem com o nome no hover; no celular ficam sempre visíveis. O conceito de conexões fica guardado para outra aplicação.
+- Página "projetos" removida: o catálogo é o da home. "projetos" no menu, no rodapé e em "todos os projetos" rola até os trabalhos; links antigos para /projects/ levam até lá. A vista em lista (com recorte seguindo o mouse) fica guardada no código para outra aplicação.
+- A foto do senhor com balões (antigo topo da página de projetos) virou um recorte colado sobre o retrato do "sobre mim", que sobe com a rolagem.
