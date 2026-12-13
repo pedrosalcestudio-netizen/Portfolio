@@ -85,7 +85,7 @@ form button:hover, form input[type="submit"]:hover { background-color: rgb(240, 
 /* A imagem do card fica numa moldura de 1309 px centralizada (layout do Framer).
    A área visível é a interseção: min(largura do card, 1309 px), no centro. */
 .pcard-ov {
-  --frame-w: 1309px;
+  --frame-w: 100%;
   position: absolute;
   top: 0;
   bottom: 0;
@@ -127,4 +127,41 @@ form button:hover, form input[type="submit"]:hover { background-color: rgb(240, 
 @media (prefers-reduced-motion: reduce) {
   html.fx [data-fx] { opacity: 1 !important; translate: none !important; scale: none !important; }
   .navlink:hover .nav-slash::after, .btn-slash:hover p::before { animation: none; }
+}
+
+/* ---------- Capas dos projetos ----------
+   No Framer a moldura tinha 1309 px fixos e a área da imagem era em retrato
+   (0,93:1): tarjas brancas em telas largas e zoom exagerado nas fotos.
+   Aqui a imagem preenche o card exatamente, em qualquer largura. */
+.pcard .framer-1dinlbe,
+.pcard .framer-6qtuke {
+  width: 100% !important;
+  height: 100% !important;
+}
+.pcard .framer-1hmh7qw,
+.pcard .framer-oto1b2 {
+  position: absolute !important;
+  inset: 0;
+  z-index: 1;
+  width: 100% !important;
+  height: 100% !important;
+  aspect-ratio: auto !important;
+}
+/* Em telas mais largas que 1440 px, o card da home cresce em altura junto com a
+   largura (mesma proporção que tem em 1440 px), em vez de ficar panorâmico demais. */
+@media (min-width: 1441px) {
+  [data-page="home"] .pcard [class*="-container"]:has(> .framer-twaFu) {
+    height: 41.875vw !important;
+  }
+  /* as seções que envolvem os cards tinham altura fixa no Framer.
+     A lista ocupa 7 alturas de card (6 projetos + o espaço preto antes do contato). */
+  [data-page="home"] .framer-v7fdca {
+    flex: none !important;
+    height: calc(7 * 41.875vw) !important;
+  }
+  [data-page="home"] .framer-1adhdka,
+  [data-page="home"] .framer-v8gz7,
+  [data-page="home"] .framer-jo4473 {
+    height: auto !important;
+  }
 }

@@ -236,6 +236,10 @@ def build(name):
     for a in soup.select('a.framer-Xt59g'):
         a['class'] = a['class'] + ['btn-slash']
 
+    # Identifica a página no <body> (para CSS específico de página)
+    base = name[4:] if name.startswith('en__') else ('index' if name == 'en' else name)
+    soup.body['data-page'] = base.split('__')[0] if base != 'index' else 'home'
+
     # 9. Estilos e scripts do site novo
     head = soup.head
     head.insert(0, BeautifulSoup('<script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)'
