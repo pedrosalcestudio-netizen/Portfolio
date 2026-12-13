@@ -170,3 +170,23 @@ form button:hover, form input[type="submit"]:hover { background-color: rgb(240, 
 [data-page="home"] .framer-1adhdka {
   padding-bottom: 0 !important;
 }
+
+/* ---------- Entrada da home ----------
+   A tela fica parada (sticky) enquanto a pessoa rola --intro-pin; nesse trecho
+   o GIF desfoca e o logo aparece no centro (site.js). Sem JS ou com
+   "reduzir movimento", o logo aparece direto no centro, sem travar a tela. */
+.intro-pin { position: relative; width: 100%; flex: none; }
+html.fx .intro-pin { --intro-pin: 110vh; height: calc(100vh + var(--intro-pin)); }
+html.fx .intro-pin > .framer-1iylh33 { position: sticky; top: 0; }
+.intro-old-logo { display: none !important; }
+.intro-logo {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.intro-logo img { width: clamp(240px, 46vw, 820px); height: auto; display: block; }
+html.fx .intro-logo { opacity: 0; filter: blur(14px); }
+.intro-gif { will-change: filter, scale; transform-origin: center; }

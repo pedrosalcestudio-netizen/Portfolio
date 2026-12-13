@@ -247,6 +247,28 @@ def build(name):
     base = name[4:] if name.startswith('en__') else ('index' if name == 'en' else name)
     soup.body['data-page'] = base.split('__')[0] if base != 'index' else 'home'
 
+    # 8d. Entrada da home: só o GIF; ao rolar, a tela fica parada, o GIF desfoca
+    #     e o logo aparece no centro. Depois a rolagem segue normalmente.
+    if soup.body['data-page'] == 'home':
+        hero = soup.select_one('.framer-1iylh33')
+        if hero is not None:
+            pin = soup.new_tag('div', attrs={'class': 'intro-pin'})
+            hero.wrap(pin)
+            for img in hero.find_all('img'):
+                src = img.get('src', '')
+                if '.gif' in src:
+                    img['class'] = (img.get('class') or []) + ['intro-gif']
+                    img['loading'] = 'eager'
+                elif 'QK45MYVD5FY9TwdKWmEldbFdVuU' in src:
+                    box = img.find_parent(attrs={'data-framer-name': 'Subtext'})
+                    if box is not None:
+                        box['class'] = (box.get('class') or []) + ['intro-old-logo']
+                        if box.has_attr('data-fx'):
+                            del box['data-fx']
+            logo = BeautifulSoup('<div class="intro-logo"><img src="/assets/img/logo-pedrosalce-branco.png" '
+                                 'alt="Pedro Salce" width="1780" height="808" decoding="async"></div>', 'html.parser')
+            hero.append(logo)
+
     # 9. Estilos e scripts do site novo
     head = soup.head
     head.insert(0, BeautifulSoup('<script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)'

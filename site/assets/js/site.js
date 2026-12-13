@@ -32,7 +32,7 @@
     cur.className = 'site-cursor';
     cur.setAttribute('aria-hidden', 'true');
     cur.style.cssText = 'position:fixed;top:0;left:0;z-index:13;pointer-events:none;width:29px;height:29px;border-radius:50%;' +
-      'background:rgba(80,185,199,.8);opacity:0;transform:translate(-50%,-50%)';
+      'background:rgba(108,182,196,.85);opacity:0;transform:translate(-50%,-50%)';
     document.body.appendChild(cur);
     cur.style.transition = 'opacity .25s ease';
     document.addEventListener('mousemove', function (e) {
@@ -110,16 +110,43 @@
   var para = Array.prototype.map.call(document.querySelectorAll('[data-speed]'), function (el) {
     return { el: el, k: parseFloat(el.getAttribute('data-speed')) || 0 };
   });
+  /* Entrada da home: tela parada, GIF desfoca, logo aparece no centro */
+  var intro = document.querySelector('.intro-pin');
+  var introOn = intro && document.documentElement.classList.contains('fx');
+  var introGif = intro && intro.querySelector('.intro-gif');
+  var introLogo = intro && intro.querySelector('.intro-logo');
+  function introDistance() { return introOn ? Math.max(1, intro.offsetHeight - window.innerHeight) : 0; }
+  function smooth(a, b, x) { var t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+  function updateIntro(y) {
+    if (!introOn) return;
+    var p = Math.min(1, Math.max(0, y / introDistance()));
+    if (introGif) {
+      introGif.style.filter = 'blur(' + (p * 26).toFixed(1) + 'px) brightness(' + (1 - 0.3 * p).toFixed(3) + ')';
+      introGif.style.scale = (1 + 0.08 * p).toFixed(4);
+    }
+    if (introLogo) {
+      var q = smooth(0.12, 0.9, p);
+      introLogo.style.opacity = q.toFixed(3);
+      introLogo.style.filter = 'blur(' + ((1 - q) * 14).toFixed(1) + 'px)';
+      introLogo.style.scale = (0.94 + 0.06 * q).toFixed(4);
+    }
+  }
+
   var lastPara = -1;
   function updateParallax() {
-    if (reduce || !para.length) return;
     var y = window.scrollY;
     if (y === lastPara) return;
     lastPara = y;
+    updateIntro(y);
+    if (reduce || !para.length) return;
+    var start = introDistance();
     for (var i = 0; i < para.length; i++) {
-      para[i].el.style.translate = '0 ' + (y * para[i].k).toFixed(2) + 'px';
+      // o topo da home só começa o parallax depois que a entrada termina
+      var from = (introOn && intro.contains(para[i].el)) ? start : 0;
+      para[i].el.style.translate = '0 ' + (Math.max(0, y - from) * para[i].k).toFixed(2) + 'px';
     }
   }
+  window.addEventListener('resize', function () { lastPara = -1; });
 
   function frame(t) {
     if (lenis) lenis.raf(t);
