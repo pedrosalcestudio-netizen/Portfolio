@@ -99,6 +99,14 @@
     })();
   }
 
+  /* ---------- Rodapé: e-mail (lido de contato.txt) e voltar ao topo ---------- */
+  document.querySelectorAll('a.sf-mail[data-contact-file]').forEach(function (a) {
+    fetch(a.getAttribute('data-contact-file')).then(function (r) { return r.ok ? r.text() : ''; }).then(function (to) {
+      to = (to || '').trim();
+      if (to.indexOf('@') > 0) { a.href = 'mailto:' + to; a.textContent = to; }
+    }).catch(function () {});
+  });
+
   /* ---------- Rolagem suave (Lenis) ---------- */
   var lenis = null;
   if (!reduce && window.Lenis) {
@@ -124,6 +132,8 @@
       introGif.style.filter = 'blur(' + (p * 26).toFixed(1) + 'px) brightness(' + (1 - 0.3 * p).toFixed(3) + ')';
       introGif.style.scale = (1 + 0.08 * p).toFixed(4);
     }
+    var snLogo = document.querySelector('.sn-logo');
+    if (snLogo) snLogo.classList.toggle('is-on', p >= 0.98);
     if (introLogo) {
       var q = smooth(0.12, 0.9, p);
       introLogo.style.opacity = q.toFixed(3);
@@ -147,6 +157,13 @@
     }
   }
   window.addEventListener('resize', function () { lastPara = -1; });
+
+  document.querySelectorAll('.sf-totop').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (lenis) lenis.scrollTo(0); else window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    });
+  });
 
   function frame(t) {
     if (lenis) lenis.raf(t);

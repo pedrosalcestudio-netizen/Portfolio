@@ -37,6 +37,109 @@ TITLES = {
 }
 
 
+UI = {
+    'pt': {'home': 'home', 'projects': 'projetos', 'contact': 'contato', 'nav': 'Principal',
+           'h_nav': 'navegação', 'h_social': 'redes', 'h_contact': 'contato', 'mail': 'e-mail',
+           'cta': 'vamos <span class="nw"><em>conversar?</em><span class="arr" aria-hidden="true">→</span></span>', 'top': 'voltar ao topo', 'rights': 'Pedro Salce',
+           'next': 'próximo projeto', 'all': 'todos os projetos', 'home_label': 'Pedro Salce — início'},
+    'en': {'home': 'home', 'projects': 'projects', 'contact': 'contact', 'nav': 'Main',
+           'h_nav': 'navigation', 'h_social': 'social', 'h_contact': 'contact', 'mail': 'e-mail',
+           'cta': "let's <span class=\"nw\"><em>talk?</em><span class=\"arr\" aria-hidden=\"true\">→</span></span>", 'top': 'back to top', 'rights': 'Pedro Salce',
+           'next': 'next project', 'all': 'all projects', 'home_label': 'Pedro Salce — home'},
+}
+PROJECT_ORDER = ['vidya', 'cabeceo', 'somos', 'só-meu', 'cambará', 'japao']
+LINKEDIN = 'https://www.linkedin.com/in/pedro-salce/'
+BEHANCE = 'https://www.behance.net/search/users/pedro%20salce'  # TODO: trocar pelo perfil
+PHONE_LABEL = '(11) 98613 1860'
+PHONE_WA = 'https://wa.me/5511986131860'
+POSTER_IMG = '/assets/img/1762IH87K6f5WYC3ulQX40AfhY.png'
+
+
+def page_path(name):
+    """Caminho público da página no idioma pt (sem /en)."""
+    base = name[4:] if name.startswith('en__') else ('' if name in ('en', 'index') else name)
+    return '/' + '/'.join(base.split('__')) + '/' if base else '/'
+
+
+def header_html(name, lang):
+    t = UI[lang]
+    pre = '/en' if lang == 'en' else ''
+    path = page_path(name)
+    cur = path.split('/')[1] if path != '/' else ''
+    def link(href, label, key):
+        aria = ' aria-current="page"' if key == cur or (key == 'projects' and cur == 'projects') else ''
+        return f'<a class="navlink" href="{pre}{href}"{aria}><span class="nav-slash">/</span>{label}</a>'
+    q = urllib.parse.quote
+    pt_href, en_href = q(path), q('/en' + path)
+    return (f'<header class="sn" data-scroll-nav>'
+            f'<a class="sn-logo" href="{pre}/" aria-label="{t["home_label"]}">'
+            f'<img src="/assets/img/logo-pedrosalce-branco.png" alt="Pedro Salce" width="1780" height="808"></a>'
+            f'<nav class="sn-links navgroup" aria-label="{t["nav"]}">'
+            f'{link("/", t["home"], "")}{link("/projects/", t["projects"], "projects")}{link("/contact/", t["contact"], "contact")}'
+            f'</nav>'
+            f'<div class="sn-lang" aria-label="Idioma / Language">'
+            f'<a href="{pt_href}" hreflang="pt-BR"{" aria-current=\"true\"" if lang == "pt" else ""}>PT</a>'
+            f'<span aria-hidden="true">/</span>'
+            f'<a href="{en_href}" hreflang="en"{" aria-current=\"true\"" if lang == "en" else ""}>EN</a>'
+            f'</div></header>')
+
+
+def footer_html(name, lang):
+    t = UI[lang]
+    pre = '/en' if lang == 'en' else ''
+    path = page_path(name)
+    is_project = path.startswith('/projects/') and path != '/projects/'
+    is_contact = path == '/contact/'
+    cols = (f'<div class="sf-col"><p class="sf-h">{t["h_nav"]}</p>'
+            f'<a href="{pre}/">/ {t["home"]}</a><a href="{pre}/projects/">/ {t["projects"]}</a><a href="{pre}/contact/">/ {t["contact"]}</a></div>'
+            f'<div class="sf-col"><p class="sf-h">{t["h_social"]}</p>'
+            f'<a href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a><a href="{BEHANCE}" target="_blank" rel="noopener">Behance</a></div>'
+            f'<div class="sf-col"><p class="sf-h">{t["h_contact"]}</p>'
+            f'<a class="sf-mail" data-contact-file="/contato.txt" href="{pre}/contact/">{t["mail"]}</a>'
+            f'<a href="{PHONE_WA}" target="_blank" rel="noopener">{PHONE_LABEL}</a></div>')
+    cta = '' if is_contact else f'<a class="sf-cta" href="{pre}/contact/">{t["cta"]}</a>'
+    poster = '' if is_project else (
+        f'<div class="sf-poster"><img class="sf-art" src="{POSTER_IMG}" alt="" loading="lazy" decoding="async">'
+        f'<img class="sf-logo" src="/assets/img/logo-pedrosalce-branco.png" alt="Pedro Salce" loading="lazy"></div>')
+    return (f'<footer class="sf{" sf--compact" if is_project else ""}">'
+            f'<div class="sf-top">{cta}<div class="sf-cols">{cols}</div></div>'
+            f'{poster}'
+            f'<div class="sf-base"><span>© 2026 {t["rights"]}</span>'
+            f'<span class="sf-tag">Tudo<em>Pode</em>SerQualquerCoisa</span>'
+            f'<a href="#" class="sf-totop">{t["top"]} ↑</a></div></footer>')
+
+
+def next_project_html(name, lang):
+    t = UI[lang]
+    pre = '/en' if lang == 'en' else ''
+    slug = page_path(name).strip('/').split('/')[-1]
+    if slug not in PROJECT_ORDER:
+        return ''
+    nxt = PROJECT_ORDER[(PROJECT_ORDER.index(slug) + 1) % len(PROJECT_ORDER)]
+    return (f'<nav class="pnext" aria-label="{t["next"]}">'
+            f'<a class="pnext-all" href="{pre}/projects/">← {t["all"]}</a>'
+            f'<a class="pnext-go" href="{pre}/projects/{urllib.parse.quote(nxt)}/">'
+            f'<span class="pnext-k">{t["next"]}</span><span class="pnext-t">{TITLES[lang][nxt]} →</span></a></nav>')
+
+
+def remove_component(soup, comp_class):
+    """Remove todas as instâncias de um componente do Framer; devolve onde estava a primeira."""
+    first = None
+    for root in soup.select('.' + comp_class):
+        c = root
+        while c.parent is not None and c.parent.name != 'body' and not any(
+                x.endswith('-container') for x in (c.get('class') or [])):
+            c = c.parent
+        if c.parent is None:
+            continue
+        if first is None:
+            marker = soup.new_tag('span', attrs={'class': 'component-slot'})
+            c.insert_before(marker)
+            first = marker
+        c.decompose()
+    return first
+
+
 def asset_version(rel):
     """Hash curto do arquivo: muda o link quando o arquivo muda (o navegador não usa cópia velha)."""
     import hashlib
@@ -243,6 +346,49 @@ def build(name):
     for a in soup.select('a.framer-Xt59g'):
         a['class'] = a['class'] + ['btn-slash']
 
+    # 8f. Página Projetos: sem a busca genérica do template (6 projetos)
+    for w in soup.select('.framer-form-text-input'):
+        if w.find('input', attrs={'placeholder': re.compile('Search')}):
+            w.decompose()
+
+    # 8g. Títulos com a regra da marca: grotesca + itálico serifado
+    for p in soup.find_all('p'):
+        txt = p.get_text().strip()
+        prev = p.find_previous('p')
+        prev_txt = prev.get_text().strip() if prev else ''
+        if (txt, prev_txt) in (('conversar?', 'vamos'), ('talk?', "let's")):
+            p.string = ''
+            em = soup.new_tag('span', attrs={'class': 'brand-em'})
+            em.string = txt
+            p.append(em)
+        elif txt in ('contato', 'contact') and p.get('class') == ['framer-text'] and 'font-size' in (p.get('style') or ''):
+            # título grande da home, igual ao da página de contato: con + itálico
+            p.string = 'con'
+            em = soup.new_tag('span', attrs={'class': 'brand-em brand-em--ink'})
+            em.string = txt[3:]
+            p.append(em)
+    for b in soup.select('form button[type="submit"]'):
+        b['class'] = (b.get('class') or []) + ['brand-btn']
+
+    # 8h. 404 bilíngue
+    if name in ('404', 'en__404'):
+        for t in soup.find_all(string=re.compile(r'^\s*Page not found\s*$')):
+            t.replace_with('Página não encontrada · Page not found')
+        for t in soup.find_all(string=re.compile(r'^\s*Back Home\s*$')):
+            t.replace_with('voltar para a home')
+
+    # 8e. Menu e rodapé próprios (substituem os do Framer)
+    lang_ = 'en' if en else 'pt'
+    remove_component(soup, 'framer-0HLq9')
+    soup.body.insert(0, BeautifulSoup(header_html(name, lang_), 'html.parser'))
+    slot = remove_component(soup, 'framer-edzAn')
+    if name not in ('404', 'en__404'):
+        extra = next_project_html(name, lang_) + footer_html(name, lang_)
+        # sempre na largura total: no fim de #main, fora das colunas do Framer
+        if slot is not None:
+            slot.decompose()
+        soup.select_one('#main').append(BeautifulSoup(extra, 'html.parser'))
+
     # Identifica a página no <body> (para CSS específico de página)
     base = name[4:] if name.startswith('en__') else ('index' if name == 'en' else name)
     soup.body['data-page'] = base.split('__')[0] if base != 'index' else 'home'
@@ -273,7 +419,7 @@ def build(name):
     head = soup.head
     head.insert(0, BeautifulSoup('<script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)'
                                  'document.documentElement.classList.add("fx")</script>', 'html.parser'))
-    for href in ('/assets/js/vendor/lenis.css', '/assets/css/fx.css'):
+    for href in ('/assets/js/vendor/lenis.css', '/assets/css/fx.css', '/assets/css/brand.css'):
         head.append(soup.new_tag('link', rel='stylesheet', href=f'{href}?v={asset_version(href)}'))
     for src in ('/assets/js/vendor/lenis.min.js', '/assets/js/site.js'):
         soup.body.append(soup.new_tag('script', src=f'{src}?v={asset_version(src)}', defer=''))
@@ -292,14 +438,22 @@ def build_thanks():
     for src, dst, title, sub in (('404.html', 'obrigado/index.html', 'obrigado!', 'Mensagem enviada'),
                                  ('en/404.html', 'en/obrigado/index.html', 'thanks!', 'Message sent')):
         s = open(os.path.join(OUT, src), encoding='utf-8').read()
-        s = s.replace('>Page not found<', '>' + sub + '<').replace('>404<', '>' + title + '<', 1)
+        s = s.replace('>Página não encontrada · Page not found<', '>' + sub + '<').replace('>404<', '>' + title + '<', 1)
+        s = s.replace('>voltar para a home<', '>' + ('voltar para a home' if 'obrigado/' == dst[:9] else 'back to home') + '<')
         os.makedirs(os.path.dirname(os.path.join(OUT, dst)), exist_ok=True)
         open(os.path.join(OUT, dst), 'w', encoding='utf-8').write(s)
 
 
 if __name__ == '__main__':
+    import shutil
+    SKIP = ('legal__', 'en__legal__', 'page', 'en__page')  # páginas de template do Framer
+    for d in ('legal', 'page', 'en/legal', 'en/page'):
+        shutil.rmtree(os.path.join(OUT, d), ignore_errors=True)
     for f in sorted(glob.glob(os.path.join(RENDERED, '*.html'))):
         n = os.path.basename(f)[:-5]
+        if n.startswith(SKIP[:2]) or n in SKIP[2:]:
+            continue
         left = build(n)
         print(f'{n:32s} -> {os.path.relpath(out_path(n), OUT)}', ('RESTOU: ' + str(left[:3])) if left else '')
-    build_thanks()
+    shutil.rmtree(os.path.join(OUT, 'obrigado'), ignore_errors=True)
+    shutil.rmtree(os.path.join(OUT, 'en', 'obrigado'), ignore_errors=True)
