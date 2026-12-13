@@ -60,7 +60,6 @@
     el.appendChild(sr);
     el.appendChild(frag);
     el.__split = chars;
-    lockWidths(chars);
     return chars;
   }
   function lockWidths(chars) {
@@ -71,6 +70,7 @@
     if (reduce || el.__running) return;
     var chars = splitChars(el);
     el.__running = true;
+    lockWidths(chars);
     var n = chars.length, done = 0;
     chars.forEach(function (c, i) {
       var k = (steps || 7) + Math.floor(Math.random() * 3);
@@ -86,12 +86,15 @@
       setTimeout(function () {
         c.classList.remove('is-mut');
         c.style.fontFamily = '';
-        if (++done === n) el.__running = false;
+        if (++done === n) {
+          el.__running = false;
+          chars.forEach(function (ch) { ch.style.width = ''; });
+        }
       }, t0 + k * 55);
     });
   }
   window.psMutate = mutate;
-  window.psRelock = function (el) { if (el.__split) lockWidths(el.__split); };
+  window.psRelock = function () {};
 
   var mutEls = Array.prototype.slice.call(document.querySelectorAll('[data-mutate]'));
   var hoverEls = Array.prototype.slice.call(document.querySelectorAll('[data-mutate-hover]'));
@@ -113,7 +116,7 @@
     var rz;
     window.addEventListener('resize', function () {
       clearTimeout(rz);
-      rz = setTimeout(function () { mutEls.concat(hoverEls).forEach(function (el) { if (el.__split) lockWidths(el.__split); }); }, 150);
+      rz = setTimeout(function () {}, 150);
     });
   }
   // Mede só com as fontes finais carregadas; pré-carrega as de passagem
