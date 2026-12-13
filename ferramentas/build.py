@@ -172,6 +172,73 @@ LIST_UI = {'pt': {'grid': 'grade', 'list': 'lista', 'view': 'Ver projetos em'},
 TAGWORDS = {'pt': 'Tudo|Pode|Ser|Qualquer|Coisa', 'en': 'Anything|Can|Be|Everything'}
 
 
+SITE_URL = 'https://work.pedrosalce-studio.workers.dev'
+SHARE = {
+    'pt': {'desc': 'Portfólio de Pedro Salce, designer em São Paulo. Branding, tipografia, embalagem, UX, fotografia e filmmaking.',
+           'projects': 'Projetos', 'contact': 'Contato', 'not_found': 'Página não encontrada',
+           'pdesc': '{t}: {c}. Projeto de Pedro Salce.', 'locale': 'pt_BR'},
+    'en': {'desc': 'Portfolio of Pedro Salce, a designer in São Paulo. Branding, typography, packaging, UX, photography and filmmaking.',
+           'projects': 'Projects', 'contact': 'Contact', 'not_found': 'Page not found',
+           'pdesc': '{t}: {c}. A project by Pedro Salce.', 'locale': 'en_US'},
+}
+
+
+def head_tags(soup, name, lang):
+    head = soup.head
+    for t in head.find_all('meta'):
+        k = t.get('property') or t.get('name') or ''
+        if k.startswith(('og:', 'twitter:')) or k in ('description', 'theme-color'):
+            t.decompose()
+    for t in head.find_all('link'):
+        if any(r in ('icon', 'apple-touch-icon', 'shortcut', 'manifest', 'canonical') for r in (t.get('rel') or [])):
+            t.decompose()
+    sh = SHARE[lang]
+    path = page_path(name)
+    base = name[4:] if name.startswith('en__') else ('index' if name == 'en' else name)
+    m = re.fullmatch(r'projects__(.+)', base)
+    title, desc, img = 'Pedro Salce', sh['desc'], f'/assets/brand/og-{lang}.jpg'
+    if m and m.group(1) in TITLES[lang]:
+        sl = m.group(1)
+        cats = PROJ_CATS[sl] if lang == 'pt' else [CAT_EN[c] for c in PROJ_CATS[sl]]
+        title = f'{TITLES[lang][sl]} | Pedro Salce'
+        desc = sh['pdesc'].format(t=TITLES[lang][sl], c=', '.join(cats))
+        img = f'/assets/brand/og-{VT[sl]}.jpg'
+    elif base == 'projects':
+        title = f'{sh["projects"]} | Pedro Salce'
+    elif base == 'contact':
+        title = f'{sh["contact"]} | Pedro Salce'
+    elif base == '404':
+        title = f'{sh["not_found"]} | Pedro Salce'
+    url = SITE_URL + urllib.parse.quote(('/en' if lang == 'en' else '') + path if base != '404' else '/')
+    if head.title is None:
+        head.append(soup.new_tag('title'))
+    head.title.string = title
+    tags = (f'<meta name="description" content="{desc}">'
+            f'<meta name="theme-color" content="#000000">'
+            f'<link rel="canonical" href="{url}">'
+            f'<link rel="icon" href="/favicon.ico" sizes="48x48">'
+            f'<link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/icon-32.png">'
+            f'<link rel="icon" type="image/png" sizes="192x192" href="/assets/brand/icon-192.png">'
+            f'<link rel="apple-touch-icon" href="/assets/brand/icon-180.png">'
+            f'<link rel="manifest" href="/site.webmanifest">'
+            f'<meta property="og:type" content="website">'
+            f'<meta property="og:site_name" content="Pedro Salce">'
+            f'<meta property="og:locale" content="{sh["locale"]}">'
+            f'<meta property="og:title" content="{title}">'
+            f'<meta property="og:description" content="{desc}">'
+            f'<meta property="og:url" content="{url}">'
+            f'<meta property="og:image" content="{SITE_URL}{img}">'
+            f'<meta property="og:image:width" content="1200">'
+            f'<meta property="og:image:height" content="630">'
+            f'<meta property="og:image:alt" content="Pedro Salce">'
+            f'<meta name="twitter:card" content="summary_large_image">'
+            f'<meta name="twitter:title" content="{title}">'
+            f'<meta name="twitter:description" content="{desc}">'
+            f'<meta name="twitter:image" content="{SITE_URL}{img}">')
+    for t in list(BeautifulSoup(tags, 'html.parser').contents):
+        head.append(t)
+
+
 def mix(lang, slug, attrs=''):
     return f'<span class="tmix"{attrs}>{TITLES_MIX[lang].get(slug, TITLES[lang].get(slug, slug))}</span>'
 
@@ -550,6 +617,9 @@ def build(name):
         if grid is not None:
             grid['class'] = grid['class'] + ['pgrid']
             grid.insert_before(BeautifulSoup(projects_list_html(lang_k), 'html.parser'))
+
+    # 8l. Cabeçalho: título, descrição, imagem de compartilhamento e ícones próprios
+    head_tags(soup, name, 'en' if en else 'pt')
 
     # 8e. Menu e rodapé próprios (substituem os do Framer)
     lang_ = 'en' if en else 'pt'
