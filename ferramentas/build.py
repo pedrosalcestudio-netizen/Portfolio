@@ -70,7 +70,7 @@ def header_html(name, lang):
     cur = path.split('/')[1] if path != '/' else ''
     def link(href, label, key):
         aria = ' aria-current="page"' if key == cur or (key == 'projects' and cur == 'projects') else ''
-        return f'<a class="navlink" href="{pre}{href}"{aria}><span class="nav-slash">/</span>{label}</a>'
+        return f'<a class="navlink" href="{pre}{href}"{aria}><span class="nav-slash">/</span><span data-mutate-hover>{label}</span></a>'
     q = urllib.parse.quote
     pt_href, en_href = q(path), q('/en' + path)
     return (f'<header class="sn" data-scroll-nav>'
@@ -99,7 +99,7 @@ def footer_html(name, lang):
             f'<div class="sf-col"><p class="sf-h">{t["h_contact"]}</p>'
             f'<a class="sf-mail" data-contact-file="/contato.txt" href="{pre}/contact/">{t["mail"]}</a>'
             f'<a href="{PHONE_WA}" target="_blank" rel="noopener">{PHONE_LABEL}</a></div>')
-    cta = '' if is_contact else f'<a class="sf-cta" href="{pre}/contact/">{t["cta"]}</a>'
+    cta = '' if is_contact else f'<a class="sf-cta" href="{pre}/contact/"><span data-mutate="in">{t["cta"]}</span></a>'
     poster = '' if is_project else (
         f'<div class="sf-poster"><img class="sf-art" src="{POSTER_IMG}" alt="" loading="lazy" decoding="async">'
         f'<img class="sf-logo" src="/assets/img/logo-pedrosalce-branco.png" alt="Pedro Salce" loading="lazy"></div>')
@@ -140,6 +140,59 @@ def remove_component(soup, comp_class):
             first = marker
         c.decompose()
     return first
+
+
+# ---------- v2: sobre mim ----------
+PROJ_CATS = {  # categorias de cada projeto (das páginas de projeto)
+    'vidya': ['social media', 'branding'], 'cabeceo': ['tipografia'], 'somos': ['branding'],
+    'só-meu': ['embalagem', 'branding'], 'cambará': ['identidade', 'UX'], 'japao': ['fotografia', 'filmmaking'],
+}
+CAT_EN = {'social media': 'social media', 'branding': 'branding', 'tipografia': 'typography', 'embalagem': 'packaging',
+          'identidade': 'identity', 'UX': 'UX', 'fotografia': 'photography', 'filmmaking': 'filmmaking'}
+COVERS = {}  # slug -> imagem de capa (preenchido a partir da home)
+ABOUT = {
+    'pt': {'title': 'quem s<span class="brand-em">ou eu?</span>', 'tag': 'Tudo<em class="brand-em">Pode</em>SerQualquerCoisa',
+           'map': 'uma coisa leva a <span class="brand-em">outra</span>', 'now': 'agora em São Paulo,',
+           'hint': 'passe o mouse ou toque para ver as conexões'},
+    'en': {'title': 'who a<span class="brand-em">m i?</span>', 'tag': 'Anything<em class="brand-em">Can</em>BeEverything',
+           'map': 'one thing leads to <span class="brand-em">another</span>', 'now': 'now in São Paulo,',
+           'hint': 'hover or tap to see the connections'},
+}
+PORTRAIT = '/assets/img/retrato-web.jpg'
+NEWSPAPER = '/assets/img/0iqsZX4C22t0HfsO0cTWRbQjh4.png'
+
+
+def about_html(lang, body_text):
+    a = ABOUT[lang]
+    pre = '/en' if lang == 'en' else ''
+    cats = []
+    for sl in PROJECT_ORDER:
+        for c in PROJ_CATS[sl]:
+            if c not in cats:
+                cats.append(c)
+    cat_nodes = ''.join(
+        f'<button type="button" class="cx-node cx-cat" data-cat="{c}">{CAT_EN[c] if lang == "en" else c}</button>' for c in cats)
+    proj_nodes = ''.join(
+        f'<a class="cx-node cx-proj" data-proj="{sl}" data-cats="{"|".join(PROJ_CATS[sl])}" '
+        f'href="{pre}/projects/{urllib.parse.quote(sl)}/"><span class="cx-name">{TITLES[lang][sl]}</span>'
+        f'<span class="cx-cut" aria-hidden="true"><img src="{COVERS.get(sl, "")}" alt="" loading="lazy" decoding="async"></span></a>'
+        for sl in PROJECT_ORDER)
+    return (f'<section id="about" class="ab" data-framer-name="About">'
+            f'<img class="ab-bg" src="{NEWSPAPER}" alt="" aria-hidden="true" loading="lazy">'
+            f'<div class="ab-grid">'
+            f'<figure class="ab-portrait" data-strips="7"><img src="{PORTRAIT}" alt="Pedro Salce" loading="lazy" decoding="async"></figure>'
+            f'<div class="ab-text">'
+            f'<h2 class="ab-title" data-mutate="in">{a["title"]}</h2>'
+            f'<p class="ab-tag" data-mutate="in">{a["tag"]}</p>'
+            f'<p class="ab-body">{body_text}</p>'
+            f'<p class="ab-now" data-now><span class="ab-now-a">{a["now"]} <time>--:--</time></span><span class="ab-now-b" aria-hidden="true"></span></p>'
+            f'</div></div>'
+            f'<div class="cx" data-lang="{lang}">'
+            f'<h3 class="cx-title" data-mutate="in">{a["map"]}</h3>'
+            f'<p class="cx-hint">{a["hint"]}</p>'
+            f'<div class="cx-board"><svg class="cx-lines" aria-hidden="true"></svg>'
+            f'<div class="cx-cats">{cat_nodes}</div><div class="cx-projs">{proj_nodes}</div></div>'
+            f'</div></section>')
 
 
 def asset_version(rel):
@@ -395,6 +448,25 @@ def build(name):
         if TAG_PT in img['src'] or TAG_EN in img['src']:
             img['alt'] = 'AnythingCanBeEverything' if en else 'TudoPodeSerQualquerCoisa'
 
+    # 8j. v2: sobre mim novo (home)
+    if soup.body.get('data-page') == 'home' or name in ('index', 'en'):
+        for a in soup.find_all('a', class_='pcard'):
+            m = re.fullmatch(r'(?:/en)?/projects/([^/]+)/', urllib.parse.unquote(a['href']))
+            img = a.find('img')
+            if m and img is not None and m.group(1) not in COVERS:
+                COVERS[m.group(1)] = re.sub(r'\?.*$', '', img['src'])
+        secs = soup.find_all(attrs={'data-framer-name': 'About'})
+        if secs:
+            body = max((p.get_text(' ', strip=True) for p in secs[0].find_all('p')), key=len)
+            # uma versão só para todos os tamanhos de tela
+            for w in secs[0].find_parents('div', class_='ssr-variant'):
+                w['class'] = [c for c in w['class'] if not c.startswith('hidden-')]
+            for extra in secs[1:]:
+                wrap = extra.find_parent('div', class_='ssr-variant')
+                (wrap if wrap is not None and len(wrap.find_all(attrs={'data-framer-name': True})) <= 
+                 len(extra.find_all(attrs={'data-framer-name': True})) + 1 else extra).decompose()
+            secs[0].replace_with(BeautifulSoup(about_html('en' if en else 'pt', body), 'html.parser'))
+
     # 8e. Menu e rodapé próprios (substituem os do Framer)
     lang_ = 'en' if en else 'pt'
     remove_component(soup, 'framer-0HLq9')
@@ -437,9 +509,9 @@ def build(name):
     head = soup.head
     head.insert(0, BeautifulSoup('<script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)'
                                  'document.documentElement.classList.add("fx")</script>', 'html.parser'))
-    for href in ('/assets/js/vendor/lenis.css', '/assets/css/fx.css', '/assets/css/brand.css'):
+    for href in ('/assets/js/vendor/lenis.css', '/assets/css/fx.css', '/assets/css/brand.css', '/assets/css/v2.css'):
         head.append(soup.new_tag('link', rel='stylesheet', href=f'{href}?v={asset_version(href)}'))
-    for src in ('/assets/js/vendor/lenis.min.js', '/assets/js/site.js'):
+    for src in ('/assets/js/vendor/lenis.min.js', '/assets/js/site.js', '/assets/js/v2.js'):
         soup.body.append(soup.new_tag('script', src=f'{src}?v={asset_version(src)}', defer=''))
 
     out = rewrite_asset_urls(str(soup))

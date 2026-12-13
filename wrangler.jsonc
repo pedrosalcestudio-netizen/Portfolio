@@ -9,5 +9,7 @@
     "html_handling": "auto-trailing-slash"
   },
   // Liga o endereço gratuito work.<subdomínio>.workers.dev
-  "workers_dev": true
+  "workers_dev": true,
+  // Ramos diferentes do main ganham um link de prévia (ex.: v2-work.<subdomínio>.workers.dev)
+  "preview_urls": true
 }

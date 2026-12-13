@@ -1,0 +1,139 @@
+/* v2 — mutação tipográfica, sobre mim (colagem + conexões).
+   Regra: fontes de passagem só durante a mutação; em repouso, Inter Display + Sentient itálico. */
+
+@font-face { font-family: "Mut Pixel";   src: url("/assets/fonts/mut/silkscreen-latin-700-normal.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Mut Didone";  src: url("/assets/fonts/mut/bodoni-moda-latin-700-italic.woff2") format("woff2"); font-style: normal; font-display: block; }
+@font-face { font-family: "Mut Slab";    src: url("/assets/fonts/mut/alfa-slab-one-latin-400-normal.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Mut Outline"; src: url("/assets/fonts/mut/bungee-outline-latin-400-normal.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Mut Fat";     src: url("/assets/fonts/mut/bagel-fat-one-latin-400-normal.woff2") format("woff2"); font-display: block; }
+
+/* ---------- Mutação ---------- */
+.mw { display: inline-block; white-space: nowrap; }          /* palavra: não quebra no meio */
+.mc { display: inline-block; text-align: center; }           /* letra com largura travada */
+.mc.is-mut { font-style: normal !important; font-weight: 400 !important; letter-spacing: 0 !important; }
+.sr-only {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ---------- Sobre mim ---------- */
+section.ab {
+  position: relative;
+  width: 100%;
+  align-self: stretch;
+  flex: none;
+  z-index: 1;
+  height: auto !important;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+  font-family: var(--ui);
+  padding: clamp(96px, 14vh, 160px) var(--gut) clamp(72px, 10vw, 140px);
+}
+.ab-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.22;
+  filter: grayscale(1) contrast(1.1);
+  pointer-events: none;
+}
+.ab-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: clamp(32px, 6vw, 112px);
+  align-items: center;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+/* Retrato em tiras de papel rasgado */
+.ab-portrait { position: relative; margin: 0; aspect-ratio: 3 / 4; max-height: 82vh; justify-self: center; width: 100%; }
+.ab-portrait::before {           /* tira azul atrás, como um papel colado */
+  content: "";
+  position: absolute;
+  inset: 6% -5% -4% 12%;
+  background: var(--teal);
+  rotate: 3deg;
+  clip-path: polygon(0 2%, 9% 0, 23% 1.5%, 41% 0.3%, 58% 1.8%, 77% 0, 100% 1.2%, 99% 98%, 82% 100%, 61% 98.5%, 39% 100%, 18% 98.2%, 1% 100%);
+}
+.ab-portrait > img { display: block; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1); }
+.ab-portrait.is-split > img { visibility: hidden; }
+.ab-strip { position: absolute; inset: 0; will-change: translate, rotate; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45)); }
+.ab-strip img { width: 100%; height: 100%; object-fit: cover; display: block; filter: grayscale(1) contrast(1.05); }
+
+.ab-text { max-width: 38em; }
+.ab-title {
+  margin: 0 0 clamp(20px, 2.5vw, 36px);
+  font: 700 clamp(56px, 7.4vw, 120px) / 0.92 var(--ui);
+  letter-spacing: -0.045em;
+}
+.ab-tag { margin: 0 0 clamp(24px, 3vw, 40px); font: 600 clamp(22px, 2.4vw, 36px) / 1.1 var(--ui); letter-spacing: -0.03em; }
+.ab-tag em { font-style: italic; }
+.ab-body { margin: 0 0 28px; font-size: clamp(16px, 1.25vw, 19px); line-height: 1.6; color: rgba(255, 255, 255, 0.86); max-width: 36em; }
+.ab-now { position: relative; margin: 0; font-size: 13px; color: rgba(255, 255, 255, 0.5); width: fit-content; }
+.ab-now time { color: #fff; font-variant-numeric: tabular-nums; }
+.ab-now-b { position: absolute; left: 0; top: 0; white-space: nowrap; opacity: 0; transition: opacity 0.25s ease; color: var(--teal); }
+.ab-now-a { transition: opacity 0.25s ease; }
+.ab-now:hover .ab-now-a { opacity: 0; }
+.ab-now:hover .ab-now-b { opacity: 1; }
+
+/* ---------- Mapa de conexões ---------- */
+.cx { position: relative; max-width: 1440px; margin: clamp(96px, 12vw, 180px) auto 0; }
+.cx-title { margin: 0; font: 700 clamp(34px, 4.2vw, 68px) / 1 var(--ui); letter-spacing: -0.04em; }
+.cx-hint { margin: 12px 0 0; font-size: 13px; color: rgba(255, 255, 255, 0.45); }
+.cx-board { position: relative; margin-top: clamp(40px, 5vw, 72px); }
+.cx-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.cx-lines path { fill: none; stroke: rgba(255, 255, 255, 0.22); stroke-width: 1; transition: stroke 0.25s ease, stroke-width 0.25s ease, opacity 0.25s ease; }
+.cx-lines path.is-on { stroke: var(--teal); stroke-width: 1.6; }
+.cx.has-active .cx-lines path:not(.is-on) { opacity: 0.25; }
+
+.cx-cats, .cx-projs { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px 24px; }
+.cx-projs { margin-top: clamp(140px, 16vw, 240px); }
+.cx-node { position: relative; color: #fff; text-decoration: none; background: none; border: 0; padding: 0; font: inherit; transition: opacity 0.25s ease, color 0.25s ease; }
+.cx-cat {
+  font: 500 italic clamp(18px, 1.7vw, 26px) / 1 var(--serif);
+  color: rgba(255, 255, 255, 0.8);
+  padding: 6px 2px;
+}
+.cx-cat.is-on { color: var(--teal); }
+.cx-proj { display: block; font: 600 clamp(18px, 1.6vw, 24px) / 1 var(--ui); letter-spacing: -0.02em; padding: 6px 2px; }
+.cx.has-active .cx-node:not(.is-on) { opacity: 0.35; }
+.cx-node:focus-visible { outline: 1px solid var(--teal); outline-offset: 6px; }
+
+/* recorte de jornal com a capa do trabalho */
+.cx-cut {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 14px);
+  width: clamp(150px, 14vw, 220px);
+  aspect-ratio: 4 / 3;
+  translate: -50% 10px;
+  scale: 0.92;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease, translate 0.45s var(--ease-spring), scale 0.45s var(--ease-spring);
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.5));
+  z-index: 2;
+}
+.cx-cut img { width: 100%; height: 100%; object-fit: cover; display: block; background: #222; }
+.cx-proj.is-on .cx-cut { opacity: 1; translate: -50% 0; scale: 1; }
+
+@media (max-width: 900px) {
+  .ab-grid { grid-template-columns: 1fr; }
+  .ab-portrait { max-width: 420px; }
+  .cx-lines { display: none; }
+  .cx-cats { justify-content: flex-start; gap: 10px 18px; }
+  .cx-projs { margin-top: 36px; flex-direction: column; gap: 4px; }
+  .cx-proj { padding: 12px 0; border-top: 1px solid rgba(255, 255, 255, 0.14); font-size: 22px; }
+  .cx-cut { left: auto; right: 0; bottom: 50%; translate: 0 50%; width: 84px; }
+  .cx-proj.is-on .cx-cut { translate: 0 50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ab-strip { translate: none !important; rotate: none !important; }
+  .cx-cut { transition: opacity 0.2s ease; }
+}
