@@ -1,6 +1,6 @@
-// Configuração da Cloudflare (Worker "pedrosalce", só arquivos estáticos)
+// Configuração da Cloudflare (Worker "work", só arquivos estáticos)
 {
-  "name": "pedrosalce",
+  "name": "work",
   "compatibility_date": "2026-12-01",
   // Publica a pasta site/ (o resto do repositório não vai para o ar)
   "assets": {
@@ -8,6 +8,6 @@
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash"
   },
-  // Liga o endereço gratuito pedrosalce.<subdomínio>.workers.dev
+  // Liga o endereço gratuito work.<subdomínio>.workers.dev
   "workers_dev": true
 }

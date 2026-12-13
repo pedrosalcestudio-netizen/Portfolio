@@ -24,7 +24,7 @@ Português e inglês (`/en/...`): home, projetos, contato, 6 trabalhos (vidya, c
 
 ## Publicação
 
-Cloudflare Pages, conectado a este repositório: cada envio para `main` publica o site. Configuração: sem comando de build, pasta de saída `site`. Limite da Cloudflare: 25 MiB por arquivo (o vídeo do Cabeceo foi recomprimido; o original está em `originais/video/`).
+Cloudflare (Worker "work", configurado em `wrangler.jsonc`), conectado a este repositório: cada envio para `main` publica o site. Configuração: sem comando de build, pasta de saída `site`. Limite da Cloudflare: 25 MiB por arquivo (o vídeo do Cabeceo foi recomprimido; o original está em `originais/video/`).
 
 O formulário de contato abre o e-mail do visitante já preenchido. O endereço de destino fica em `site/contato.txt` (uma linha só, com o e-mail).
 
