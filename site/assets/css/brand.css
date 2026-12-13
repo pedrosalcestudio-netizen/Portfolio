@@ -100,8 +100,9 @@ html.fx [data-page="home"] .sn-logo.is-on { opacity: 1; }
 }
 .sf-cta em { font-family: var(--serif); font-style: italic; font-weight: 500; color: var(--teal); letter-spacing: -0.02em; }
 .sf-cta .nw { white-space: nowrap; }
-.sf-cta .arr { display: inline-block; margin-left: 0.15em; font-family: var(--ui); font-size: 0.55em; vertical-align: 0.12em; transition: translate 0.35s ease; }
-.sf-cta:hover .arr { translate: 0.18em 0; }
+.sf-cta em { transition: color 0.3s ease; }
+.sf-cta:hover em { color: #fff; }
+.sf--compact .sf-cta:hover em { color: var(--teal); }
 .sf-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
 .sf-h { margin: 0 0 14px; font-size: 12px; font-weight: 500; letter-spacing: 0.02em; color: rgba(255, 255, 255, 0.45); }
 .sf-col a {
@@ -205,3 +206,28 @@ html.fx [data-page="home"] .sn-logo.is-on { opacity: 1; }
 /* Rodapé sem a chamada (página de contato): colunas ocupam a largura toda */
 .sf-top:not(:has(.sf-cta)) { grid-template-columns: 1fr; }
 .sf-top:not(:has(.sf-cta)) .sf-cols { max-width: 900px; }
+
+/* ---------- Cursor: a bolinha é o cursor ----------
+   Só em telas com mouse. Em campos de texto volta o cursor de texto. */
+html.has-dot, html.has-dot * { cursor: none !important; }
+html.has-dot input, html.has-dot textarea, html.has-dot [contenteditable],
+html.has-dot label:has(input), html.has-dot label:has(textarea),
+html.has-dot .framer-form-input-wrapper, html.has-dot .framer-form-input-wrapper * { cursor: text !important; }
+.site-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: var(--teal);
+  pointer-events: none;
+  opacity: 0;
+  transition: width 0.25s ease, height 0.25s ease, margin 0.25s ease, opacity 0.2s ease, background-color 0.25s ease;
+}
+.site-cursor.is-on { opacity: 1; }
+.site-cursor.is-link { width: 44px; height: 44px; margin: -22px 0 0 -22px; background: rgba(108, 182, 196, 0.45); }
+.site-cursor.is-down { width: 10px; height: 10px; margin: -5px 0 0 -5px; }
+.site-cursor.is-text { opacity: 0; }

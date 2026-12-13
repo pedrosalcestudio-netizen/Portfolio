@@ -40,16 +40,16 @@ TITLES = {
 UI = {
     'pt': {'home': 'home', 'projects': 'projetos', 'contact': 'contato', 'nav': 'Principal',
            'h_nav': 'navegação', 'h_social': 'redes', 'h_contact': 'contato', 'mail': 'e-mail',
-           'cta': 'vamos <span class="nw"><em>conversar?</em><span class="arr" aria-hidden="true">→</span></span>', 'top': 'voltar ao topo', 'rights': 'Pedro Salce',
+           'cta': 'vamos <span class="nw"><em>conversar?</em></span>', 'top': 'voltar ao topo', 'rights': 'Pedro Salce',
            'next': 'próximo projeto', 'all': 'todos os projetos', 'home_label': 'Pedro Salce — início'},
     'en': {'home': 'home', 'projects': 'projects', 'contact': 'contact', 'nav': 'Main',
            'h_nav': 'navigation', 'h_social': 'social', 'h_contact': 'contact', 'mail': 'e-mail',
-           'cta': "let's <span class=\"nw\"><em>talk?</em><span class=\"arr\" aria-hidden=\"true\">→</span></span>", 'top': 'back to top', 'rights': 'Pedro Salce',
+           'cta': "let's <span class=\"nw\"><em>talk?</em></span>", 'top': 'back to top', 'rights': 'Pedro Salce',
            'next': 'next project', 'all': 'all projects', 'home_label': 'Pedro Salce — home'},
 }
 PROJECT_ORDER = ['vidya', 'cabeceo', 'somos', 'só-meu', 'cambará', 'japao']
 LINKEDIN = 'https://www.linkedin.com/in/pedro-salce/'
-BEHANCE = 'https://www.behance.net/search/users/pedro%20salce'  # TODO: trocar pelo perfil
+BEHANCE = 'https://www.behance.net/pedrosalce'
 PHONE_LABEL = '(11) 98613 1860'
 PHONE_WA = 'https://wa.me/5511986131860'
 POSTER_IMG = '/assets/img/1762IH87K6f5WYC3ulQX40AfhY.png'
@@ -106,7 +106,7 @@ def footer_html(name, lang):
             f'{poster}'
             f'<div class="sf-base"><span>© 2026 {t["rights"]}</span>'
             f'<span class="sf-tag">Tudo<em>Pode</em>SerQualquerCoisa</span>'
-            f'<a href="#" class="sf-totop">{t["top"]} ↑</a></div></footer>')
+            f'<a href="#" class="sf-totop">{t["top"]}</a></div></footer>')
 
 
 def next_project_html(name, lang):
@@ -117,9 +117,9 @@ def next_project_html(name, lang):
         return ''
     nxt = PROJECT_ORDER[(PROJECT_ORDER.index(slug) + 1) % len(PROJECT_ORDER)]
     return (f'<nav class="pnext" aria-label="{t["next"]}">'
-            f'<a class="pnext-all" href="{pre}/projects/">← {t["all"]}</a>'
+            f'<a class="pnext-all" href="{pre}/projects/">{t["all"]}</a>'
             f'<a class="pnext-go" href="{pre}/projects/{urllib.parse.quote(nxt)}/">'
-            f'<span class="pnext-k">{t["next"]}</span><span class="pnext-t">{TITLES[lang][nxt]} →</span></a></nav>')
+            f'<span class="pnext-k">{t["next"]}</span><span class="pnext-t">{TITLES[lang][nxt]}</span></a></nav>')
 
 
 def remove_component(soup, comp_class):
@@ -238,10 +238,8 @@ def build(name):
         else:
             e['data-fx'] = 'reveal'  # aparece ao entrar na tela
 
-    # 1c. Parallax
-    for cls, speed in PARALLAX.items():
-        for e in soup.select('.' + cls):
-            e['data-speed'] = str(speed)
+    # 1c. Parallax: removido (competia com a entrada da home e criava sobreposições).
+    #     As velocidades medidas no original continuam em PARALLAX, caso volte.
     for l in soup.find_all('link', href=True):
         if 'unpkg.com' in l['href']:
             l.decompose()
@@ -286,8 +284,7 @@ def build(name):
         nav['style'] = re.sub(r'transform:\s*translateY\(-150px\);?', '', nav['style'])
         nav['data-scroll-nav'] = ''
     # Cursor personalizado: o Framer só o cria depois de carregar; aqui o site.js cria
-    if CURSOR_PAGES.get(name):
-        soup.body['data-cursor'] = ''
+    soup.body['data-cursor'] = ''   # a bolinha é o cursor em todo o site
 
     # 7. Seletor de idioma
     en = name == 'en' or name.startswith('en__')
@@ -361,19 +358,27 @@ def build(name):
             em = soup.new_tag('span', attrs={'class': 'brand-em'})
             em.string = txt
             p.append(em)
+        elif txt == 'who am i?':
+            # mesma quebra do português ("quem s" + itálico "ou eu?")
+            p.string = 'who a'
+            em = soup.new_tag('span', attrs={'class': 'brand-em'})
+            em.string = 'm i?'
+            p.append(em)
         elif txt in ('contato', 'contact') and p.get('class') == ['framer-text'] and 'font-size' in (p.get('style') or ''):
             # título grande da home, igual ao da página de contato: con + itálico
             p.string = 'con'
             em = soup.new_tag('span', attrs={'class': 'brand-em brand-em--ink'})
             em.string = txt[3:]
             p.append(em)
+    for sp in soup.find_all('span', string=re.compile(r'^ou eu\?$')):
+        sp['class'] = (sp.get('class') or []) + ['brand-em']   # azul exato da marca
     for b in soup.select('form button[type="submit"]'):
         b['class'] = (b.get('class') or []) + ['brand-btn']
 
     # 8h. 404 bilíngue
     if name in ('404', 'en__404'):
         for t in soup.find_all(string=re.compile(r'^\s*Page not found\s*$')):
-            t.replace_with('Página não encontrada · Page not found')
+            t.replace_with('Página não encontrada / Page not found')
         for t in soup.find_all(string=re.compile(r'^\s*Back Home\s*$')):
             t.replace_with('voltar para a home')
 

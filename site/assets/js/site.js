@@ -25,21 +25,27 @@
     }, { passive: true });
   }
 
-  /* Cursor personalizado (só em dispositivos com mouse) */
-  var cur = null;
+  /* Cursor: a bolinha substitui a seta (só com mouse) */
   if (document.body.hasAttribute('data-cursor') && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    cur = document.createElement('div');
+    var cur = document.createElement('div');
     cur.className = 'site-cursor';
     cur.setAttribute('aria-hidden', 'true');
-    cur.style.cssText = 'position:fixed;top:0;left:0;z-index:13;pointer-events:none;width:29px;height:29px;border-radius:50%;' +
-      'background:rgba(108,182,196,.85);opacity:0;transform:translate(-50%,-50%)';
     document.body.appendChild(cur);
-    cur.style.transition = 'opacity .25s ease';
+    document.documentElement.classList.add('has-dot');
+    var LINK = 'a, button, [role="button"], select, label, summary';
+    var TEXT = 'input, textarea, [contenteditable], label:has(input), label:has(textarea), .framer-form-input-wrapper';
     document.addEventListener('mousemove', function (e) {
-      cur.style.transform = 'translate(-50%, -50%) translateX(' + e.clientX + 'px) translateY(' + e.clientY + 'px)';
-      cur.style.opacity = '1';
-    });
-    document.documentElement.addEventListener('mouseleave', function () { cur.style.opacity = '0'; });
+      cur.style.transform = 'translate(' + e.clientX + 'px,' + e.clientY + 'px)';
+      cur.classList.add('is-on');
+      var t = e.target;
+      var isText = !!(t.closest && t.closest(TEXT));
+      cur.classList.toggle('is-text', isText);
+      cur.classList.toggle('is-link', !isText && !!(t.closest && t.closest(LINK)));
+    }, { passive: true });
+    document.addEventListener('mousedown', function () { cur.classList.add('is-down'); });
+    document.addEventListener('mouseup', function () { cur.classList.remove('is-down'); });
+    document.documentElement.addEventListener('mouseleave', function () { cur.classList.remove('is-on'); });
+    window.addEventListener('blur', function () { cur.classList.remove('is-on'); });
   }
 
   /* Seletor de idioma: português <-> english */
