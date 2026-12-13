@@ -218,9 +218,9 @@ html.has-dot .framer-form-input-wrapper, html.has-dot .framer-form-input-wrapper
   top: 0;
   left: 0;
   z-index: 9999;
-  width: 14px;
-  height: 14px;
-  margin: -7px 0 0 -7px;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
   border-radius: 50%;
   background: var(--teal);
   pointer-events: none;
@@ -229,5 +229,5 @@ html.has-dot .framer-form-input-wrapper, html.has-dot .framer-form-input-wrapper
 }
 .site-cursor.is-on { opacity: 1; }
 .site-cursor.is-link { width: 44px; height: 44px; margin: -22px 0 0 -22px; background: rgba(108, 182, 196, 0.45); }
-.site-cursor.is-down { width: 10px; height: 10px; margin: -5px 0 0 -5px; }
+.site-cursor.is-down { width: 14px; height: 14px; margin: -7px 0 0 -7px; }
 .site-cursor.is-text { opacity: 0; }

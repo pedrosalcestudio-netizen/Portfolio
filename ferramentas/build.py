@@ -41,11 +41,13 @@ UI = {
     'pt': {'home': 'home', 'projects': 'projetos', 'contact': 'contato', 'nav': 'Principal',
            'h_nav': 'navegação', 'h_social': 'redes', 'h_contact': 'contato', 'mail': 'e-mail',
            'cta': 'vamos <span class="nw"><em>conversar?</em></span>', 'top': 'voltar ao topo', 'rights': 'Pedro Salce',
-           'next': 'próximo projeto', 'all': 'todos os projetos', 'home_label': 'Pedro Salce — início'},
+           'next': 'próximo projeto', 'all': 'todos os projetos', 'home_label': 'Pedro Salce — início',
+           'tag': 'Tudo<em>Pode</em>SerQualquerCoisa'},
     'en': {'home': 'home', 'projects': 'projects', 'contact': 'contact', 'nav': 'Main',
            'h_nav': 'navigation', 'h_social': 'social', 'h_contact': 'contact', 'mail': 'e-mail',
            'cta': "let's <span class=\"nw\"><em>talk?</em></span>", 'top': 'back to top', 'rights': 'Pedro Salce',
-           'next': 'next project', 'all': 'all projects', 'home_label': 'Pedro Salce — home'},
+           'next': 'next project', 'all': 'all projects', 'home_label': 'Pedro Salce — home',
+           'tag': 'Anything<em>Can</em>BeEverything'},
 }
 PROJECT_ORDER = ['vidya', 'cabeceo', 'somos', 'só-meu', 'cambará', 'japao']
 LINKEDIN = 'https://www.linkedin.com/in/pedro-salce/'
@@ -105,7 +107,7 @@ def footer_html(name, lang):
             f'<div class="sf-top">{cta}<div class="sf-cols">{cols}</div></div>'
             f'{poster}'
             f'<div class="sf-base"><span>© 2026 {t["rights"]}</span>'
-            f'<span class="sf-tag">Tudo<em>Pode</em>SerQualquerCoisa</span>'
+            f'<span class="sf-tag">{t["tag"]}</span>'
             f'<a href="#" class="sf-totop">{t["top"]}</a></div></footer>')
 
 
@@ -381,6 +383,17 @@ def build(name):
             t.replace_with('Página não encontrada / Page not found')
         for t in soup.find_all(string=re.compile(r'^\s*Back Home\s*$')):
             t.replace_with('voltar para a home')
+
+    # 8i. Frase da marca em imagem: versão do idioma certo (o Framer usava a PT na home EN)
+    TAG_PT, TAG_EN = 'Cll0BxvVGVKiJwBk6X6YqXLCbw.png', 'LCxdB3STXXhpnUqVm8jz7fDE2Y.png'
+    for img in soup.find_all('img', src=True):
+        src = img['src']
+        if en and TAG_PT in src:
+            img['src'] = src.replace(TAG_PT, TAG_EN)
+        elif not en and TAG_EN in src:
+            img['src'] = src.replace(TAG_EN, TAG_PT)
+        if TAG_PT in img['src'] or TAG_EN in img['src']:
+            img['alt'] = 'AnythingCanBeEverything' if en else 'TudoPodeSerQualquerCoisa'
 
     # 8e. Menu e rodapé próprios (substituem os do Framer)
     lang_ = 'en' if en else 'pt'
