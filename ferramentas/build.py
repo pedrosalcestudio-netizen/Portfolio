@@ -37,6 +37,13 @@ TITLES = {
 }
 
 
+def asset_version(rel):
+    """Hash curto do arquivo: muda o link quando o arquivo muda (o navegador não usa cópia velha)."""
+    import hashlib
+    with open(os.path.join(OUT, rel.lstrip('/')), 'rb') as f:
+        return hashlib.md5(f.read()).hexdigest()[:8]
+
+
 def appear_kind(cfg):
     """Config do Framer -> ('up' | 'zoom', atraso em s)."""
     init = cfg['initial']
@@ -245,9 +252,9 @@ def build(name):
     head.insert(0, BeautifulSoup('<script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)'
                                  'document.documentElement.classList.add("fx")</script>', 'html.parser'))
     for href in ('/assets/js/vendor/lenis.css', '/assets/css/fx.css'):
-        head.append(soup.new_tag('link', rel='stylesheet', href=href))
-    soup.body.append(soup.new_tag('script', src='/assets/js/vendor/lenis.min.js', defer=''))
-    soup.body.append(soup.new_tag('script', src='/assets/js/site.js', defer=''))
+        head.append(soup.new_tag('link', rel='stylesheet', href=f'{href}?v={asset_version(href)}'))
+    for src in ('/assets/js/vendor/lenis.min.js', '/assets/js/site.js'):
+        soup.body.append(soup.new_tag('script', src=f'{src}?v={asset_version(src)}', defer=''))
 
     out = rewrite_asset_urls(str(soup))
     # restos do Framer que não fazem sentido fora dele

@@ -153,15 +153,20 @@ form button:hover, form input[type="submit"]:hover { background-color: rgb(240, 
   [data-page="home"] .pcard [class*="-container"]:has(> .framer-twaFu) {
     height: 41.875vw !important;
   }
-  /* as seções que envolvem os cards tinham altura fixa no Framer.
-     A lista ocupa 7 alturas de card (6 projetos + o espaço preto antes do contato). */
-  [data-page="home"] .framer-v7fdca {
-    flex: none !important;
-    height: calc(7 * 41.875vw) !important;
-  }
-  [data-page="home"] .framer-1adhdka,
-  [data-page="home"] .framer-v8gz7,
-  [data-page="home"] .framer-jo4473 {
-    height: auto !important;
-  }
+}
+/* As seções que envolvem os cards tinham altura fixa no Framer, com espaço para
+   um card a mais: isso criava um bloco preto vazio antes do "contato".
+   Agora a altura acompanha só os 6 projetos, em qualquer tela. */
+[data-page="home"] .framer-v7fdca {
+  flex: none !important;
+  height: auto !important;
+}
+[data-page="home"] .framer-1adhdka,
+[data-page="home"] .framer-v8gz7,
+[data-page="home"] .framer-jo4473 {
+  height: auto !important;
+}
+/* faixa preta de 23 px entre o último projeto e o contato */
+[data-page="home"] .framer-1adhdka {
+  padding-bottom: 0 !important;
 }
