@@ -47,3 +47,4 @@ A física do site é *TudoPodeSerQualquerCoisa*: uma mesma coisa tomando várias
 - Menu e logo: nada de cores invertidas. Ficam só em preto ou branco, escolhidos pelo contraste com o que está atrás (imagem, vídeo ou cor), parte por parte.
 - Títulos dentro dos projetos podem usar tipografia mista (Inter Display + Sentient itálico), sempre em preto.
 - Próximo projeto: em vez de navegar sozinho, a capa (P&B) ganha cor no hover e, ao clicar, cresce até virar o topo do projeto seguinte (transição entre páginas).
+- Mapa "uma coisa leva a outra" substituído por uma faixa "meu trabalho / my work" com as palavras-chave passando (algumas mutam enquanto passam). As categorias foram para dentro dos cards, embaixo do nome: no computador aparecem com o nome no hover; no celular ficam sempre visíveis. O conceito de conexões fica guardado para outra aplicação.

@@ -468,3 +468,17 @@
     poster.addEventListener('click', function (e) { spawn(e.clientX, e.clientY); });
   });
 })();
+
+/* Faixa "meu trabalho": de vez em quando uma palavra muta enquanto passa */
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var band = document.querySelector('.wb');
+  if (!band) return;
+  var words = Array.prototype.slice.call(band.querySelectorAll('.wb-w'));
+  setInterval(function () {
+    var r = band.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight || !window.psMutate) return;
+    var vis = words.filter(function (w) { var b = w.getBoundingClientRect(); return b.left > r.left + 220 && b.right < r.right; });
+    if (vis.length) window.psMutate(vis[(Math.random() * vis.length) | 0], 6);
+  }, 1600);
+})();

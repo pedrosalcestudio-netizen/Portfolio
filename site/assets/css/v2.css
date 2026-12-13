@@ -313,3 +313,48 @@ body[data-view="list"] .pgrid { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
   @view-transition { navigation: none; }
 }
+
+/* ---------- Faixa "meu trabalho" (substitui o mapa de conexões) ---------- */
+section.ab { padding-bottom: 0; }
+.wb {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin: clamp(72px, 9vw, 140px) calc(-1 * var(--gut)) 0;
+  background: var(--paper);
+  color: #000;
+  overflow: hidden;
+  font-family: var(--ui);
+}
+.wb-label {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  margin: 0;
+  padding: clamp(14px, 1.6vw, 22px) clamp(18px, 2vw, 32px) clamp(14px, 1.6vw, 22px) var(--gut);
+  background: #000;
+  color: #fff;
+  font: 700 clamp(18px, 1.7vw, 26px) / 1 var(--ui);
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  clip-path: polygon(0 0, 100% 0, 97% 18%, 100% 38%, 96.5% 61%, 100% 80%, 97.5% 100%, 0 100%);
+}
+.wb-label em { color: var(--teal); }
+.wb-track { display: flex; width: max-content; animation: wb-run 46s linear infinite; }
+.wb:hover .wb-track { animation-play-state: paused; }
+.wb-g { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; }
+.wb-w, .wb-s { white-space: nowrap; padding: 0 0.45em; font-size: clamp(20px, 2vw, 30px); line-height: 1; }
+.wb-w { font-weight: 700; letter-spacing: -0.035em; }
+.wb-w--i { font-family: var(--serif); font-style: italic; font-weight: 500; letter-spacing: -0.01em; }
+.wb-s { opacity: 0.3; padding: 0 0.1em; }
+@keyframes wb-run { to { translate: -50% 0; } }
+@media (prefers-reduced-motion: reduce) { .wb-track { animation: none; } }
+
+/* Categoria dentro do card: aparece com o nome (no celular, sempre visível) */
+.pcard-cat {
+  display: block;
+  margin-top: 0.45em;
+  font: italic 500 clamp(15px, 1.9cqw, 30px) / 1.1 var(--serif);
+  letter-spacing: -0.01em;
+  opacity: 0.8;
+}

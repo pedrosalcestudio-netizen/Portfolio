@@ -204,6 +204,24 @@ PORTRAIT = '/assets/img/retrato-web.jpg'
 NEWSPAPER = '/assets/img/0iqsZX4C22t0HfsO0cTWRbQjh4.png'
 
 
+WORK_LABEL = {'pt': 'meu <em>trabalho</em>', 'en': 'my <em>work</em>'}
+
+
+def work_band_html(lang):
+    """Faixa 'meu trabalho': as palavras-chave passam devagar, como uma tira de jornal."""
+    cats = []
+    for sl in PROJECT_ORDER:
+        for c in PROJ_CATS[sl]:
+            c = CAT_EN[c] if lang == 'en' else c
+            if c not in cats:
+                cats.append(c)
+    words = ''.join(f'<li class="wb-w{" wb-w--i" if i % 2 else ""}">{c}</li><li class="wb-s" aria-hidden="true">/</li>'
+                    for i, c in enumerate(cats))
+    group = lambda hidden: f'<ul class="wb-g"{" aria-hidden=\"true\"" if hidden else ""}>{words}{words}</ul>'
+    return (f'<div class="wb"><h2 class="wb-label tmix">{WORK_LABEL[lang]}</h2>'
+            f'<div class="wb-track">{group(False)}{group(True)}</div></div>')
+
+
 def about_html(lang, body_text):
     a = ABOUT[lang]
     pre = '/en' if lang == 'en' else ''
@@ -229,12 +247,7 @@ def about_html(lang, body_text):
             f'<p class="ab-body">{body_text}</p>'
             f'<p class="ab-now" data-now><span class="ab-now-a">{a["now"]} <time>--:--</time></span><span class="ab-now-b" aria-hidden="true"></span></p>'
             f'</div></div>'
-            f'<div class="cx" data-lang="{lang}">'
-            f'<h3 class="cx-title" data-mutate="in">{a["map"]}</h3>'
-            f'<p class="cx-hint">{a["hint"]}</p>'
-            f'<div class="cx-board"><svg class="cx-lines" aria-hidden="true"></svg>'
-            f'<div class="cx-cats">{cat_nodes}</div><div class="cx-projs">{proj_nodes}</div></div>'
-            f'</div></section>')
+            f'{work_band_html(lang)}</section>')
 
 
 def asset_version(rel):
@@ -421,6 +434,11 @@ def build(name):
         ov = soup.new_tag('span', attrs={'class': 'pcard-ov', 'aria-hidden': 'true'})
         t = soup.new_tag('span', attrs={'class': 'pcard-title'})
         t.append(BeautifulSoup(mix(lang, m.group(1), ' data-mutate-hover'), 'html.parser'))
+        if m.group(1) in PROJ_CATS:
+            cats = PROJ_CATS[m.group(1)] if lang == 'pt' else [CAT_EN[c] for c in PROJ_CATS[m.group(1)]]
+            cat = soup.new_tag('span', attrs={'class': 'pcard-cat'})
+            cat.string = ' / '.join(cats)
+            t.append(cat)
         ov.append(t)
         if m.group(1) in VT:
             cimg = a.find('img')
