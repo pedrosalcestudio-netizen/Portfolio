@@ -90,8 +90,10 @@
       var en = /^\/en(\/|$)/.test(location.pathname);
       var get = function (n) { var el = form.querySelector('[name="' + n + '"]'); return el ? el.value.trim() : ''; };
       var name = get('Name'), email = get('Email');
+      var msgEl = form.querySelector('textarea[name="Message"]');
+      var msg = msgEl ? msgEl.value.trim() : '';
       var subject = (en ? 'Contact from portfolio' : 'Contato pelo portfólio') + (name ? ' — ' + name : '');
-      var body = (en ? 'Name: ' : 'Nome: ') + name + '\nE-mail: ' + email + '\n\n';
+      var body = (msg ? msg + '\n\n— ' : '') + (en ? 'Name: ' : 'Nome: ') + name + '\nE-mail: ' + email + '\n';
       location.href = 'mailto:' + to +
         '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
     })();
