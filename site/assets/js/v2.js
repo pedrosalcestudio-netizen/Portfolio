@@ -11,36 +11,54 @@
   function splitChars(el) {
     if (el.__split) return el.__split;
     var label = el.textContent.replace(/\s+/g, ' ').trim();
-    var chars = [];
-    (function walk(node) {
+    // Lê o texto letra por letra junto com os elementos que envolvem cada letra
+    // (ex.: o "ou" de "sou" dentro do itálico). Assim uma palavra que atravessa
+    // estilos continua sendo uma palavra só e nunca quebra no meio da linha.
+    var tokens = [];
+    (function walk(node, chain) {
       Array.prototype.slice.call(node.childNodes).forEach(function (n) {
         if (n.nodeType === 3) {
-          var frag = document.createDocumentFragment();
-          n.textContent.split(/(\s+)/).forEach(function (part) {
-            if (!part) return;
-            if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
-            var w = document.createElement('span');
-            w.className = 'mw';
-            w.setAttribute('aria-hidden', 'true');
-            Array.from(part).forEach(function (ch) {
-              var c = document.createElement('span');
-              c.className = 'mc';
-              c.textContent = ch;
-              w.appendChild(c);
-              chars.push(c);
-            });
-            frag.appendChild(w);
-          });
-          n.parentNode.replaceChild(frag, n);
+          Array.from(n.textContent).forEach(function (ch) { tokens.push({ ch: ch, chain: chain }); });
         } else if (n.nodeType === 1 && !n.classList.contains('sr-only')) {
-          walk(n);
+          if (n.tagName === 'BR') { tokens.push({ br: true }); return; }
+          walk(n, chain.concat([n]));
         }
       });
-    })(el);
+    })(el, []);
+    var chars = [], frag = document.createDocumentFragment(), word = null;
+    tokens.forEach(function (t) {
+      if (t.br || /[ \t\n\r\f]/.test(t.ch)) {
+        word = null;
+        frag.appendChild(t.br ? document.createElement('br') : document.createTextNode(' '));
+        return;
+      }
+      if (!word) {
+        word = document.createElement('span');
+        word.className = 'mw';
+        word.setAttribute('aria-hidden', 'true');
+        frag.appendChild(word);
+      }
+      var c = document.createElement('span');
+      c.className = 'mc';
+      c.textContent = t.ch;
+      chars.push(c);
+      var node = c;
+      for (var i = t.chain.length - 1; i >= 0; i--) {
+        var w = t.chain[i].cloneNode(false);
+        w.removeAttribute('id');
+        w.removeAttribute('data-mutate');
+        w.removeAttribute('data-mutate-hover');
+        w.appendChild(node);
+        node = w;
+      }
+      word.appendChild(node);
+    });
+    while (el.firstChild) el.removeChild(el.firstChild);
     var sr = document.createElement('span');
     sr.className = 'sr-only';
     sr.textContent = label;
-    el.insertBefore(sr, el.firstChild);
+    el.appendChild(sr);
+    el.appendChild(frag);
     el.__split = chars;
     lockWidths(chars);
     return chars;

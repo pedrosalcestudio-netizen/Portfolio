@@ -231,3 +231,6 @@ html.has-dot .framer-form-input-wrapper, html.has-dot .framer-form-input-wrapper
 .site-cursor.is-link { width: 44px; height: 44px; margin: -22px 0 0 -22px; background: rgba(108, 182, 196, 0.45); }
 .site-cursor.is-down { width: 14px; height: 14px; margin: -7px 0 0 -7px; }
 .site-cursor.is-text { opacity: 0; }
+
+/* Safari no iPhone tinge as barras do navegador com a cor de fundo da página */
+html { background-color: #000; color-scheme: dark; }

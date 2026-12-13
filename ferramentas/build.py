@@ -187,7 +187,7 @@ def head_tags(soup, name, lang):
     head = soup.head
     for t in head.find_all('meta'):
         k = t.get('property') or t.get('name') or ''
-        if k.startswith(('og:', 'twitter:')) or k in ('description', 'theme-color'):
+        if k.startswith(('og:', 'twitter:')) or k in ('description', 'theme-color', 'color-scheme'):
             t.decompose()
     for t in head.find_all('link'):
         if any(r in ('icon', 'apple-touch-icon', 'shortcut', 'manifest', 'canonical') for r in (t.get('rel') or [])):
@@ -215,6 +215,7 @@ def head_tags(soup, name, lang):
     head.title.string = title
     tags = (f'<meta name="description" content="{desc}">'
             f'<meta name="theme-color" content="#000000">'
+            f'<meta name="color-scheme" content="dark">'
             f'<link rel="canonical" href="{url}">'
             f'<link rel="icon" href="/favicon.ico" sizes="48x48">'
             f'<link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/icon-32.png">'
@@ -263,7 +264,7 @@ ABOUT = {
     'pt': {'title': 'quem s<span class="brand-em">ou eu?</span>', 'tag': 'Tudo<em class="brand-em">Pode</em>SerQualquerCoisa',
            'map': 'uma coisa leva a <span class="brand-em">outra</span>', 'now': 'agora em São Paulo,',
            'hint': 'passe o mouse ou toque para ver as conexões'},
-    'en': {'title': 'who a<span class="brand-em">m i?</span>', 'tag': 'Anything<em class="brand-em">Can</em>BeEverything',
+    'en': {'title': 'who a<span class="brand-em">m i?</span>', 'tag': 'Anything<em class="brand-em">Can</em>BeEverything',
            'map': 'one thing leads to <span class="brand-em">another</span>', 'now': 'now in São Paulo,',
            'hint': 'hover or tap to see the connections'},
 }
