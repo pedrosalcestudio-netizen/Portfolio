@@ -363,10 +363,10 @@ section.ab { padding-bottom: 0; }
 .ab-float {
   position: absolute;
   z-index: 3;
-  top: -16%;
-  right: -11%;
-  width: 34%;
-  aspect-ratio: 500 / 1080;
+  top: -9%;
+  right: -10%;
+  width: 30%;
+  aspect-ratio: 4 / 5;
   pointer-events: none;
   will-change: translate, rotate;
   filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.5));
@@ -374,5 +374,5 @@ section.ab { padding-bottom: 0; }
 .ab-float img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .ab-strip { z-index: 1; }
 @media (max-width: 900px) {
-  .ab-float { right: -6%; width: 32%; }
+  .ab-float { right: -6%; width: 34%; }
 }

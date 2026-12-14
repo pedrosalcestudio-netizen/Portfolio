@@ -177,7 +177,7 @@
       if (p.float) {
         // o senhor sobe com os balões enquanto a página rola
         var f = reduce ? 0.5 : Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)));
-        p.float.style.translate = '0 ' + (120 - f * 200).toFixed(1) + 'px';
+        p.float.style.translate = '0 ' + (90 - f * 150).toFixed(1) + 'px';
         p.float.style.rotate = (8 - f * 12).toFixed(2) + 'deg';
       }
     });
