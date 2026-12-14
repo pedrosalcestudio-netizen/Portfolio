@@ -269,7 +269,7 @@ ABOUT = {
            'hint': 'hover or tap to see the connections'},
 }
 PORTRAIT = '/assets/img/retrato-web.jpg'
-BALLOONS = '/assets/img/baloes-recorte.jpg'
+BALLOONS = '/assets/img/baloes-recorte-2.jpg'
 NEWSPAPER = '/assets/img/0iqsZX4C22t0HfsO0cTWRbQjh4.png'
 
 
