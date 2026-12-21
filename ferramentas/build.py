@@ -183,6 +183,14 @@ SHARE = {
 }
 
 
+LANG_SCRIPT = ('<script>(function(){try{var l=localStorage.getItem("ps-lang"),p=location.pathname,'
+               'e=p==="/en"||p.indexOf("/en/")===0;'
+               'if(l==="en"&&!e){location.replace("/en"+p+location.search+location.hash)}'
+               'else if(l==="pt"&&e){location.replace((p.slice(3)||"/")+location.search+location.hash)}'
+               'document.addEventListener("click",function(ev){var a=ev.target.closest&&ev.target.closest("a[hreflang]");'
+               'if(a)localStorage.setItem("ps-lang",a.getAttribute("hreflang")==="en"?"en":"pt")})}catch(x){}})()</script>')
+
+
 def head_tags(soup, name, lang):
     head = soup.head
     for t in head.find_all('meta'):
@@ -623,6 +631,17 @@ def build(name):
 
     # 8l. Cabeçalho: título, descrição, imagem de compartilhamento e ícones próprios
     head_tags(soup, name, 'en' if en else 'pt')
+
+    # 8m. Idioma: nas páginas em inglês, todo link interno continua em inglês
+    #     (só o seletor PT/EN, marcado com hreflang, troca de idioma)
+    if en:
+        for a in soup.find_all('a', href=True):
+            h = a['href']
+            if (h.startswith('/') and not h.startswith(('/en/', '/assets/', '//')) and h != '/en'
+                    and not a.get('hreflang')):
+                a['href'] = '/en' + h
+    # lembra a escolha de idioma: quem escolheu inglês volta para o inglês ao abrir um link em português
+    soup.head.insert(0, BeautifulSoup(LANG_SCRIPT, 'html.parser'))
 
     # 8e. Menu e rodapé próprios (substituem os do Framer)
     lang_ = 'en' if en else 'pt'

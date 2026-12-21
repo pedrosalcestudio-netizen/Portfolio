@@ -55,9 +55,19 @@
   font: 600 13px / 1 var(--ui);
   letter-spacing: 0.02em;
 }
-.sn-lang a { opacity: 0.45; transition: opacity 0.2s ease; }
-.sn-lang a[aria-current], .sn-lang a:hover { opacity: 1; }
-.sn-lang span { opacity: 0.35; }
+.sn-lang { align-items: center; gap: 2px; }
+/* idioma ativo: pílula com contorno; o outro fica leve e só ganha força no hover */
+.sn-lang a {
+  padding: 4px 8px 3px;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  font-weight: 500;
+  opacity: 0.45;
+  transition: opacity 0.2s ease, border-color 0.2s ease;
+}
+.sn-lang a:hover { opacity: 0.85; }
+.sn-lang a[aria-current] { border-color: currentColor; font-weight: 700; opacity: 1; }
+.sn-lang span { display: none; }
 .sn a:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
 
 /* Na home, o logo do menu só aparece depois da entrada */
