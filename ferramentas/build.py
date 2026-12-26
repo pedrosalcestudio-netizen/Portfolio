@@ -735,10 +735,13 @@ def build(name):
             himg = hero.find('img')
             himg['style'] = himg.get('style', '').rstrip(';') + ';view-transition-name:cover-' + VT[slug]
     if mproj and lang_k == 'en' and soup.find(attrs={'data-tr': True}) is not None:
-        soup.body.append(BeautifulSoup(
-            '<div class="tr-hint" aria-hidden="true"><span class="tr-hint-d">Hover over the images to read them in English</span>'
-            '<span class="tr-hint-m">Tap the images to read them in English</span></div>'
-            '<div class="tr-card" role="tooltip" aria-hidden="true"></div>', 'html.parser'))
+        # aviso incorporado ao texto do projeto, logo abaixo da descrição
+        for d in soup.find_all('div', class_='framer-7y39am'):
+            note = BeautifulSoup(
+                '<p class="tr-note"><span class="tr-note-d">Hover over the images to read them in English.</span>'
+                '<span class="tr-note-m">Tap the images to read them in English.</span></p>', 'html.parser')
+            d.append(note)
+        soup.body.append(BeautifulSoup('<div class="tr-card" role="tooltip" aria-hidden="true"></div>', 'html.parser'))
     if name in ('projects', 'en__projects'):
         grid = soup.select_one('.framer-4onkqf')
         if grid is not None:

@@ -551,7 +551,7 @@
 /* Tradução das artes: card que segue o mouse (computador) ou abre no toque (celular) */
 (function () {
   var zones = Array.prototype.slice.call(document.querySelectorAll('.tz'));
-  var card = document.querySelector('.tr-card'), hint = document.querySelector('.tr-hint');
+  var card = document.querySelector('.tr-card');
   if (!zones.length || !card) return;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -589,7 +589,6 @@
     card.style.transform = 'translate(' + t[0] + 'px,' + t[1] + 'px)';
     card.classList.add('is-on');
     if (fine && !raf) raf = requestAnimationFrame(loop);
-    if (!used) { used = true; if (hint) hint.classList.add('is-quiet'); }
   }
   function close() { cur = null; card.classList.remove('is-on'); }
 
@@ -613,13 +612,18 @@
     window.addEventListener('scroll', function () { if (cur) close(); }, { passive: true });
   }
 
-  // aviso discreto enquanto houver imagem traduzível à vista
-  if (hint && 'IntersectionObserver' in window) {
-    var vis = new Set();
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) vis.add(e.target); else vis.delete(e.target); });
-      hint.classList.toggle('is-on', vis.size > 0);
-    }, { threshold: 0.35 });
-    document.querySelectorAll('[data-tr]').forEach(function (b) { io.observe(b); });
+})();
+
+/* aviso de tradução: corpo um pouco menor que o da descrição ao lado */
+(function () {
+  var notes = document.querySelectorAll('.tr-note');
+  if (!notes.length) return;
+  function size() {
+    notes.forEach(function (n) {
+      var d = n.parentElement.querySelector('p:not(.tr-note)');
+      if (d) n.style.fontSize = (parseFloat(getComputedStyle(d).fontSize) * 0.94).toFixed(2) + 'px';
+    });
   }
+  size();
+  window.addEventListener('resize', size);
 })();
