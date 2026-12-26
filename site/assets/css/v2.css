@@ -376,3 +376,62 @@ section.ab { padding-bottom: 0; }
 @media (max-width: 900px) {
   .ab-float { right: -6%; width: 34%; }
 }
+
+/* ---------- Tradução dos textos dentro das imagens (versão em inglês) ----------
+   Etiquetas pretas, como notas de edição coladas junto da palavra original.
+   No celular viram números sobre a palavra, com a legenda logo abaixo da imagem. */
+[data-tr] { container-type: inline-size; overflow: visible !important; }
+.tr { position: absolute; inset: 0; z-index: 2; margin: 0; padding: 0; list-style: none; pointer-events: none; }
+.tr-pin {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.32em 0.6em 0.3em 0.32em;
+  background: #000;
+  color: #fff;
+  font: 500 clamp(10px, 1.05cqw, 15px) / 1 var(--ui);
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  transition: opacity 0.25s ease;
+}
+.tr-pin--r { translate: 0 -50%; }
+.tr-n {
+  display: inline-grid;
+  place-items: center;
+  width: 1.45em;
+  height: 1.45em;
+  border-radius: 50%;
+  background: #fff;
+  color: #000;
+  font-size: 0.8em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+/* passar o mouse na imagem esconde as etiquetas, para ver o original limpo */
+[data-tr]:hover .tr-pin { opacity: 0; }
+.tr-legend { display: none; }
+
+@media (max-width: 700px) {
+  .tr-pin { padding: 0; gap: 0; font-size: 11px; background: none; }
+  .tr-pin .tr-t { display: none; }
+  .tr-pin .tr-n { background: #000; color: #fff; box-shadow: 0 0 0 1.5px #fff; }
+  .tr-legend {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font: 500 12px / 1.2 var(--ui);
+    color: #000;
+  }
+  .tr-legend li { display: flex; align-items: center; gap: 6px; }
+  .tr-legend .tr-n { background: #000; color: #fff; }
+  [data-tr] { margin-bottom: 40px; }
+  [data-tr]:hover .tr-pin { opacity: 1; }
+}

@@ -191,6 +191,45 @@ LANG_SCRIPT = ('<script>(function(){try{var l=localStorage.getItem("ps-lang"),p=
                'if(a)localStorage.setItem("ps-lang",a.getAttribute("hreflang")==="en"?"en":"pt")})}catch(x){}})()</script>')
 
 
+# Tradução dos textos que estão dentro das imagens (brand books em português).
+# Na versão em inglês, cada termo ganha uma etiqueta junto da palavra original.
+# Coordenadas em pixels da imagem original: x, y, largura, altura da palavra.
+IMG_TRANSLATIONS = {
+    'OkvHMFdIWYRYneSvLuUzQpfyU.png': [
+        (328, 334, 413, 82, 'Primary logo', 'below'),
+        (310, 988, 160, 62, 'Icon', 'below'),
+    ],
+    'DGGgw85KQxxPSb0iBnOZmskZw.png': [
+        (123, 277, 401, 56, 'Color palette', 'below'),
+        (62, 1073, 226, 89, 'Tide', 'right'),
+        (659, 1073, 248, 89, 'Wave', 'right'),
+        (1254, 1075, 209, 89, 'Dune', 'right'),
+    ],
+    'Ui3vEOyVy5po1ICPm8vMVIFTFIE.png': [
+        (288, 374, 529, 77, 'Primary typeface', 'right'),
+        (288, 894, 548, 77, 'Secondary typeface', 'right'),
+    ],
+    's9qBvQylJ7AD6vFcd8jl8rjuibA.png': [
+        (1875, 870, 225, 90, 'Surf', 'below'),
+    ],
+}
+
+
+def translation_html(fname, w, h):
+    items = IMG_TRANSLATIONS[fname]
+    pins, legend = '', ''
+    for i, (x, y, bw, bh, en, pos) in enumerate(items, 1):
+        if pos == 'right':
+            left, top, cls = (x + bw) / w * 100 + 0.8, (y + bh / 2) / h * 100, 'tr-pin tr-pin--r'
+        else:
+            left, top, cls = x / w * 100, (y + bh) / h * 100 + 0.6, 'tr-pin'
+        pins += (f'<li class="{cls}" style="left:{left:.2f}%;top:{top:.2f}%">'
+                 f'<span class="tr-n" aria-hidden="true">{i}</span><span class="tr-t">{en}</span></li>')
+        legend += f'<li><span class="tr-n" aria-hidden="true">{i}</span>{en}</li>'
+    return (f'<ol class="tr" aria-label="Translation of the text in the image">{pins}</ol>',
+            f'<ol class="tr-legend" aria-hidden="true">{legend}</ol>')
+
+
 _SIZES = {}
 
 
@@ -654,6 +693,13 @@ def build(name):
                 st += f';width:min(100%,calc(88vh*{w}/{h}));justify-self:center;margin-inline:auto'
             box['style'] = (box.get('style', '').rstrip(';') + ';' + st).lstrip(';')
             box['data-fit'] = 'natural'
+            fname = bimg.get('src', '').split('/')[-1].split('?')[0]
+            if lang_k == 'en' and fname in IMG_TRANSLATIONS:
+                pins, legend = translation_html(fname, w, h)
+                box['data-tr'] = ''
+                box.append(BeautifulSoup(pins, 'html.parser'))
+                box.append(BeautifulSoup(legend, 'html.parser'))
+                bimg['alt'] = (bimg.get('alt') or '') + ' (' + ', '.join(t[4] for t in IMG_TRANSLATIONS[fname]) + ')'
         hero = soup.find(attrs={'data-framer-name': 'Hero'})
         if hero is not None and hero.find('img') is not None:
             wh = img_size(hero.find('img').get('src'))
