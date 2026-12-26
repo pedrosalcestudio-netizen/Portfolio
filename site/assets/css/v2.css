@@ -395,10 +395,10 @@ section.ab { padding-bottom: 0; }
   z-index: 70;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   width: max-content;
-  max-width: min(340px, calc(100vw - 32px));
-  padding: 16px 18px 17px;
+  max-width: min(296px, calc(100vw - 32px));
+  padding: 12px 14px 13px;
   background: #000;
   color: #fff;
   font-family: var(--ui);
@@ -410,17 +410,29 @@ section.ab { padding-bottom: 0; }
   will-change: transform;
 }
 .tr-card.is-on { opacity: 1; scale: 1; }
-.tc-k { font: italic 500 14px / 1.1 var(--serif); color: rgba(255, 255, 255, 0.6); }
-.tc-t { font: 700 24px / 1 var(--ui); letter-spacing: -0.035em; }
-.tc-l { font: italic 500 17px / 1.25 var(--serif); }
-.tc-p { font: 400 14.5px / 1.5 var(--ui); color: rgba(255, 255, 255, 0.86); letter-spacing: 0; }
-.tc-c { align-self: flex-start; margin-top: 4px; padding: 6px 12px 5px; border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 999px; font: 600 12px / 1 var(--ui); }
-.tc-pair { display: grid; grid-template-columns: auto auto; justify-content: space-between; align-items: baseline; gap: 24px; padding: 6px 0; border-top: 1px solid rgba(255, 255, 255, 0.14); }
+.tc-k { font: italic 500 12.5px / 1.1 var(--serif); color: rgba(255, 255, 255, 0.6); }
+.tc-t { font: 700 20px / 1.02 var(--ui); letter-spacing: -0.035em; }
+.tc-l { font: italic 500 15px / 1.25 var(--serif); }
+.tc-p { font: 400 13px / 1.48 var(--ui); color: rgba(255, 255, 255, 0.86); letter-spacing: 0; }
+.tc-c { align-self: flex-start; margin-top: 3px; padding: 5px 10px 4px; border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 999px; font: 600 11px / 1 var(--ui); }
+.tc-pair { display: grid; grid-template-columns: auto auto; justify-content: space-between; align-items: baseline; gap: 20px; padding: 5px 0; border-top: 1px solid rgba(255, 255, 255, 0.14); }
 .tc-pair:first-child { border-top: 0; padding-top: 0; }
 .tc-pair:last-child { padding-bottom: 0; }
-.tc-pt { font: italic 500 15px / 1.2 var(--serif); color: rgba(255, 255, 255, 0.55); }
-.tc-en { font: 600 16px / 1.2 var(--ui); letter-spacing: -0.02em; text-align: right; }
+.tc-pt { font: italic 500 13px / 1.2 var(--serif); color: rgba(255, 255, 255, 0.55); }
+.tc-en { font: 600 14px / 1.2 var(--ui); letter-spacing: -0.02em; text-align: right; }
 
+/* no celular o card fica ainda mais contido */
+@media (max-width: 700px) {
+  .tr-card { max-width: min(250px, calc(100vw - 32px)); padding: 10px 12px 11px; gap: 5px; }
+  .tc-k { font-size: 11px; }
+  .tc-t { font-size: 16px; }
+  .tc-l { font-size: 13px; }
+  .tc-p { font-size: 11.5px; line-height: 1.45; }
+  .tc-c { font-size: 10px; padding: 4px 9px 3px; }
+  .tc-pt { font-size: 11.5px; }
+  .tc-en { font-size: 12.5px; }
+  .tc-pair { gap: 16px; padding: 4px 0; }
+}
 /* aviso de tradução: frase em Sentient itálico logo abaixo da descrição do projeto */
 .framer-7y39am:has(.tr-note) { height: auto !important; }
 .tr-note {

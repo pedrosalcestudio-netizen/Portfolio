@@ -236,6 +236,19 @@ IMG_CARDS = {
             ('p', 'A flow devoted to warm, feminine energy, celebrating Mother’s Day. '
                   'Connect with your ancestral strength through gentleness and balance.')]),
     ],
+    # Cabeceo: artes em espanhol
+    'kXY7nS42mNKEPY3NuWLhkv4EEGs.png': [
+        ((0, 0, 100, 47), [('k', 'Spanish'), ('t', 'By a Head.'),
+                           ('p', 'Por una Cabeza is a 1935 tango by Carlos Gardel.')]),
+        ((0, 47, 100, 100), [('k', 'Spanish'), ('l', 'I want to see you one more time.')]),
+    ],
+    'vUN3JbFHPcBKAmNnDGyZ3bYR3w.png': [
+        ((0, 0, 100, 100), [('k', 'Spanish'), ('l', 'Dance is a dialogue between two hearts.')]),
+    ],
+    '5dkfBFGkRfmxeZEk61lvfZgTzAM.png': [
+        ((0, 0, 100, 100), [('k', 'Spanish'), ('t', 'Milonguera'),
+                            ('p', 'A woman who dances tango at milongas, the traditional tango dance halls.')]),
+    ],
     # Vidya: vídeos de stories (as áreas param antes da barra de controles do vídeo)
     'iyJC3GctqiS2m3tK04Y4x1Ukvc.mp4': [
         ((17.9, 9.3, 46.5, 86), [
