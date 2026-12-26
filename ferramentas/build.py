@@ -200,7 +200,7 @@ IMG_TRANSLATIONS = {
         (310, 988, 160, 62, 'Icon', 'below'),
     ],
     'DGGgw85KQxxPSb0iBnOZmskZw.png': [
-        (123, 277, 401, 56, 'Color palette', 'below'),
+        (123, 277, 401, 56, 'Color palette', 'right'),
         (62, 1073, 226, 89, 'Tide', 'right'),
         (659, 1073, 248, 89, 'Wave', 'right'),
         (1254, 1075, 209, 89, 'Dune', 'right'),
@@ -215,17 +215,33 @@ IMG_TRANSLATIONS = {
 }
 
 
-def translation_html(fname, w, h):
+IMG_PT_WORDS = {
+    'OkvHMFdIWYRYneSvLuUzQpfyU.png': ['Logo principal', 'Ícone'],
+    'DGGgw85KQxxPSb0iBnOZmskZw.png': ['Paleta de cores', 'Maré', 'Onda', 'Duna'],
+    'Ui3vEOyVy5po1ICPm8vMVIFTFIE.png': ['Tipografia principal', 'Tipografia de apoio'],
+    's9qBvQylJ7AD6vFcd8jl8rjuibA.png': ['Surfe'],
+}
+
+
+def translation_html(fname, w, h, pt_words):
+    """Etiquetas discretas junto de cada termo, na cor (preto ou branco) que contrasta com a imagem ali."""
+    from PIL import Image
     items = IMG_TRANSLATIONS[fname]
+    with Image.open(os.path.join(OUT, 'assets', 'img', fname)) as im:
+        g = im.convert('L')
     pins, legend = '', ''
-    for i, (x, y, bw, bh, en, pos) in enumerate(items, 1):
+    for i, (x, y, bw, bh, en, pos) in enumerate(items):
         if pos == 'right':
-            left, top, cls = (x + bw) / w * 100 + 0.8, (y + bh / 2) / h * 100, 'tr-pin tr-pin--r'
+            left, top, cls = (x + bw) / w * 100 + 0.9, (y + bh / 2) / h * 100, 'tr-pin tr-pin--r'
+            area = (x + bw, y, min(w, x + bw + 300), y + bh)
         else:
-            left, top, cls = x / w * 100, (y + bh) / h * 100 + 0.6, 'tr-pin'
-        pins += (f'<li class="{cls}" style="left:{left:.2f}%;top:{top:.2f}%">'
-                 f'<span class="tr-n" aria-hidden="true">{i}</span><span class="tr-t">{en}</span></li>')
-        legend += f'<li><span class="tr-n" aria-hidden="true">{i}</span>{en}</li>'
+            left, top, cls = x / w * 100, (y + bh) / h * 100 + 0.5, 'tr-pin'
+            area = (x, y + bh, min(w, x + 300), min(h, y + bh + 50))
+        px = list(g.crop(area).getdata())
+        dark_bg = (sum(px) / max(1, len(px))) < 140
+        cls += ' tr-pin--w' if dark_bg else ''
+        pins += f'<li class="{cls}" style="left:{left:.2f}%;top:{top:.2f}%;--d:{i * 90}ms">{en}</li>'
+        legend += f'<li><span class="tr-pt">{pt_words[i]}</span><span class="tr-en">{en}</span></li>'
     return (f'<ol class="tr" aria-label="Translation of the text in the image">{pins}</ol>',
             f'<ol class="tr-legend" aria-hidden="true">{legend}</ol>')
 
@@ -695,8 +711,9 @@ def build(name):
             box['data-fit'] = 'natural'
             fname = bimg.get('src', '').split('/')[-1].split('?')[0]
             if lang_k == 'en' and fname in IMG_TRANSLATIONS:
-                pins, legend = translation_html(fname, w, h)
+                pins, legend = translation_html(fname, w, h, IMG_PT_WORDS[fname])
                 box['data-tr'] = ''
+                box['style'] = box['style'] + f';--rows:{len(IMG_TRANSLATIONS[fname])}'
                 box.append(BeautifulSoup(pins, 'html.parser'))
                 box.append(BeautifulSoup(legend, 'html.parser'))
                 bimg['alt'] = (bimg.get('alt') or '') + ' (' + ', '.join(t[4] for t in IMG_TRANSLATIONS[fname]) + ')'

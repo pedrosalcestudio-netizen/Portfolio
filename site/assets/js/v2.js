@@ -547,3 +547,14 @@
     if (el) window.addEventListener('load', function () { setTimeout(function () { go(el, false); }, 60); });
   }
 })();
+
+/* Traduções nas imagens: entram quando a imagem já está na tela */
+(function () {
+  var boxes = document.querySelectorAll('[data-tr]');
+  if (!boxes.length) return;
+  if (!('IntersectionObserver' in window)) { boxes.forEach(function (b) { b.classList.add('is-in'); }); return; }
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
+  }, { threshold: 0.45 });
+  boxes.forEach(function (b) { io.observe(b); });
+})();
