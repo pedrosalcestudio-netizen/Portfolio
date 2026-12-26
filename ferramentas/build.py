@@ -236,6 +236,42 @@ IMG_CARDS = {
             ('p', 'A flow devoted to warm, feminine energy, celebrating Mother’s Day. '
                   'Connect with your ancestral strength through gentleness and balance.')]),
     ],
+    # Vidya: vídeos de stories (as áreas param antes da barra de controles do vídeo)
+    'iyJC3GctqiS2m3tK04Y4x1Ukvc.mp4': [
+        ((17.9, 9.3, 46.5, 86), [
+            ('k', 'Hot yoga, 07.10'), ('t', 'Moon Flow (Moon in Aries)'),
+            ('p', 'Under the moon in Aries, every pose becomes an invitation to confidence and expansion. '
+                  'A practice to move body and mind with courage and lightness.')]),
+        ((54.8, 9.3, 83.4, 86), [
+            ('k', '21.11'), ('t', 'Hot Yoga Flow Sagittarius'), ('l', 'Fire, lightness and adventure'),
+            ('p', 'The energy of Sagittarius invites us to expand, to trust and to live spontaneously. '
+                  'A practice to light up new paths and celebrate life with optimism.')]),
+    ],
+    'KLC2zIBlYrsEWUxagSwa9dV70os.mp4': [
+        ((36.4, 11.5, 63.6, 86), [
+            ('k', '15.12 to 19.12'), ('t', 'Elements Challenge'),
+            ('p', 'Five days, five flows, five ways to connect with'), ('l', 'what moves you.')]),
+    ],
+    # Só Meu: outdoor
+    'QPJCoHmBXcFkjMo6oDmatGS0.png': [
+        ((13.9, 27.6, 85.9, 63.2), [('k', 'Só Meu means “all mine”'), ('l', 'A moment all your own, full of flavor.')]),
+    ],
+    # Cambará: campanha
+    '1zDK7TRYgApNVYzn3W0bzobpD4.png': [
+        ((10.6, 14, 36.9, 86), [('t', 'A story that stays marked on the ground')]),
+        ((38.4, 14, 64.6, 86), [('t', 'Collecting is an act of care')]),
+    ],
+    'Dqmn1wSpEab5kBVSIwpZqeO0nBM.png': [
+        ((23.6, 13.8, 51.4, 80), [('t', 'Giving life to what was rejected')]),
+        ((51.4, 11, 82.6, 81), [('t', 'Give it a new purpose'), ('t', 'See it from another angle')]),
+    ],
+    '960G0PHnjX5SF52e1WoqswNUUbY.png': [
+        ((12, 8.3, 71, 78.7), [('t', 'Giving new meaning to what the world throws away')]),
+    ],
+    'mzJBqkoPhiCb9NiZXexrPt2leg.png': [
+        ((0, 0, 50, 100), [('t', 'Thoughtless waste')]),
+        ((50, 0, 100, 100), [('t', 'Collected by unseen people')]),
+    ],
 }
 
 
@@ -255,6 +291,8 @@ def cards_html(fname):
     return f'<span class="tzs">{out}</span>'
 
 
+VIDEO_SIZES = {'KLC2zIBlYrsEWUxagSwa9dV70os.mp4': (1920, 1200), 'iyJC3GctqiS2m3tK04Y4x1Ukvc.mp4': (1920, 1200),
+               'jndX5d4gpywkBblXFDpdlVtVhvM.mp4': (1556, 874)}
 _SIZES = {}
 
 
@@ -724,6 +762,16 @@ def build(name):
                 box['data-tr'] = ''
                 box.append(BeautifulSoup(pins, 'html.parser'))
                 bimg['alt'] = (bimg.get('alt') or '') + ' (' + ' '.join(it[-1] for _r, its in IMG_CARDS[fname] for it in its) + ')'
+        for vbox in soup.find_all('div', attrs={'data-framer-name': 'Project Video'}):
+            vid = vbox.find('video')
+            vname = (vid.get('src') or '').split('/')[-1] if vid is not None else ''
+            vwh = VIDEO_SIZES.get(vname)
+            if vwh:
+                vbox['style'] = (vbox.get('style', '').rstrip(';') + f';aspect-ratio:{vwh[0]}/{vwh[1]};height:auto').lstrip(';')
+                vbox['data-fit'] = 'natural'
+                if lang_k == 'en' and vname in IMG_CARDS:
+                    vbox['data-tr'] = ''
+                    vbox.append(BeautifulSoup(cards_html(vname), 'html.parser'))
         hero = soup.find(attrs={'data-framer-name': 'Hero'})
         if hero is not None and hero.find('img') is not None:
             wh = img_size(hero.find('img').get('src'))
