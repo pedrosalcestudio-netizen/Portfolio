@@ -569,7 +569,12 @@
   function place(x, y, snap) {
     var w = card.offsetWidth, h = card.offsetHeight, g = 22;
     var tx = x + g, ty = y + g;
-    if (tx + w > innerWidth - 12) tx = x - w - g;
+    if (tx + w > innerWidth - 12) {
+      // sem espaço à direita do cursor: o card pula para fora da peça, do lado esquerdo,
+      // para que a arte e a tradução fiquem visíveis ao mesmo tempo (pode cobrir a vizinha)
+      var zr = cur ? cur.getBoundingClientRect() : null;
+      tx = zr && zr.left - w - g >= 12 ? zr.left - w - g : x - w - g;
+    }
     if (ty + h > innerHeight - 12) ty = Math.max(12, innerHeight - h - 12);
     tx = Math.max(12, tx);
     if (snap) { cx = tx; cy = ty; }
