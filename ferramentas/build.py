@@ -191,66 +191,68 @@ LANG_SCRIPT = ('<script>(function(){try{var l=localStorage.getItem("ps-lang"),p=
                'if(a)localStorage.setItem("ps-lang",a.getAttribute("hreflang")==="en"?"en":"pt")})}catch(x){}})()</script>')
 
 
-# Tradução dos textos que estão dentro das imagens (brand books em português).
-# Na versão em inglês, cada termo ganha uma etiqueta junto da palavra original.
-# Coordenadas em pixels da imagem original: x, y, largura, altura da palavra.
-IMG_TRANSLATIONS = {
-    'OkvHMFdIWYRYneSvLuUzQpfyU.png': [
-        (328, 334, 413, 82, 'Primary logo', 'below'),
-        (310, 988, 160, 62, 'Icon', 'below'),
+# Tradução dos textos que estão dentro das imagens (versão em inglês).
+# Cada imagem tem uma ou mais áreas (em % da imagem: x0, y0, x1, y1). Passando o mouse
+# (ou tocando) numa área, aparece um card com a tradução daquela peça.
+# Tipos de linha: k = chamada pequena, t = título, l = frase de destaque,
+# p = texto corrido, c = botão, pair = termo original + tradução.
+_STORY = lambda *items: list(items)
+IMG_CARDS = {
+    # Somos: brand book
+    'OkvHMFdIWYRYneSvLuUzQpfyU.png': [((0, 0, 100, 100), [
+        ('pair', 'Logo principal', 'Primary logo'), ('pair', 'Ícone', 'Icon')])],
+    'DGGgw85KQxxPSb0iBnOZmskZw.png': [((0, 0, 100, 100), [
+        ('pair', 'Paleta de cores', 'Color palette'), ('pair', 'Maré', 'Tide'),
+        ('pair', 'Onda', 'Wave'), ('pair', 'Duna', 'Dune')])],
+    'Ui3vEOyVy5po1ICPm8vMVIFTFIE.png': [((0, 0, 100, 100), [
+        ('pair', 'Tipografia principal', 'Primary typeface'), ('pair', 'Tipografia de apoio', 'Secondary typeface')])],
+    's9qBvQylJ7AD6vFcd8jl8rjuibA.png': [((0, 0, 100, 100), [
+        ('pair', 'Fauna', 'Fauna'), ('pair', 'Flora', 'Flora'), ('pair', 'Surfe', 'Surf')])],
+    # Vidya: stories de aulas
+    'F3YYP3ZiFZo8egeteaa3BPYWI.png': [
+        ((6.2, 3.5, 34.6, 96.5), [
+            ('k', 'Hot yoga, 02.04'), ('t', 'Moon Flow'),
+            ('p', 'A practice inspired by the cycles of the moon and the energy of expansion. '
+                  'Fluid, mindful movements to connect with your emotions and find clarity in the present moment.'),
+            ('c', 'Book your mat')]),
+        ((35.7, 3.5, 64.2, 96.5), [
+            ('k', 'Hot yoga, 23.04'), ('t', 'Hanuman Flow'),
+            ('p', 'A journey of strength, courage and devotion inspired by Hindu tradition. '
+                  'Awaken your physical and mental confidence to overcome obstacles and surrender to the path ahead.')]),
+        ((65.2, 3.5, 93.8, 96.5), [
+            ('k', 'Special class, 20.03'), ('t', 'Hot Yoga Flow (Aries)'),
+            ('l', 'The energy of beginnings gains intensity in the heat.'),
+            ('p', 'A strong, challenging flow to channel your inner fire, awaken courage and trust the first step.'),
+            ('c', 'Book your mat')]),
     ],
-    'DGGgw85KQxxPSb0iBnOZmskZw.png': [
-        (123, 277, 401, 56, 'Color palette', 'right'),
-        (62, 1073, 226, 89, 'Tide', 'right'),
-        (659, 1073, 248, 89, 'Wave', 'right'),
-        (1254, 1075, 209, 89, 'Dune', 'right'),
-    ],
-    'Ui3vEOyVy5po1ICPm8vMVIFTFIE.png': [
-        (288, 374, 529, 77, 'Primary typeface', 'right'),
-        (288, 894, 548, 77, 'Secondary typeface', 'right'),
-    ],
-    's9qBvQylJ7AD6vFcd8jl8rjuibA.png': [
-        (1875, 870, 225, 90, 'Surf', 'below'),
+    'bY00HZDIJZWnCWjrMlclh9z4XJ0.png': [
+        ((19.1, 4.4, 47.2, 95.6), [
+            ('k', 'Special class, 20.05'), ('t', 'Hot Yoga Flow Gemini'),
+            ('p', 'Explore the duality and versatility of the sign of Gemini. '
+                  'A dynamic practice to stimulate curiosity and fluidity between body and mind.'),
+            ('l', 'Balance your energy.')]),
+        ((52.8, 4.4, 80.9, 95.6), [
+            ('k', 'Special class, 10.05'), ('t', 'Parvati Flow'),
+            ('p', 'A flow devoted to warm, feminine energy, celebrating Mother’s Day. '
+                  'Connect with your ancestral strength through gentleness and balance.')]),
     ],
 }
 
 
-IMG_PT_WORDS = {
-    'OkvHMFdIWYRYneSvLuUzQpfyU.png': ['Logo principal', 'Ícone'],
-    'DGGgw85KQxxPSb0iBnOZmskZw.png': ['Paleta de cores', 'Maré', 'Onda', 'Duna'],
-    'Ui3vEOyVy5po1ICPm8vMVIFTFIE.png': ['Tipografia principal', 'Tipografia de apoio'],
-    's9qBvQylJ7AD6vFcd8jl8rjuibA.png': ['Surfe'],
-}
-
-
-def translation_html(fname, w, h, pt_words):
-    """Cada termo em português vira um ponto sensível: no hover (ou toque) a própria palavra
-    se transforma na tradução, num remendo da cor do fundo e na cor da tinta da imagem."""
-    from PIL import Image
-    from collections import Counter
-    with Image.open(os.path.join(OUT, 'assets', 'img', fname)) as im:
-        rgb = im.convert('RGB')
+def cards_html(fname):
+    import html as _h
     out = ''
-    for (x, y, bw, bh, en, _pos), pt in zip(IMG_TRANSLATIONS[fname], pt_words):
-        pad = max(6, int(bh * 0.18))
-        ring = []
-        for box in ((x - pad, y - pad, x + bw + pad, y), (x - pad, y + bh, x + bw + pad, y + bh + pad),
-                    (x - pad, y, x, y + bh), (x + bw, y, x + bw + pad, y + bh)):
-            box = (max(0, box[0]), max(0, box[1]), min(w, box[2]), min(h, box[3]))
-            if box[2] > box[0] and box[3] > box[1]:
-                ring += list(rgb.crop(box).getdata())
-        key = Counter(tuple(v // 8 for v in c) for c in ring).most_common(1)[0][0]
-        same = [c for c in ring if tuple(v // 8 for v in c) == key]
-        bg = tuple(round(sum(c[i] for c in same) / len(same)) for i in range(3))
-        inside = list(rgb.crop((x, y, x + bw, y + bh)).getdata())
-        ink = max(inside, key=lambda c: sum((c[i] - bg[i]) ** 2 for i in range(3)))
-        hexc = lambda c: '#%02x%02x%02x' % tuple(c)
-        style = (f'left:{(x - pad * 0.6) / w * 100:.2f}%;top:{(y - pad * 0.4) / h * 100:.2f}%;'
-                 f'min-width:{(bw + pad * 1.2) / w * 100:.2f}%;height:{(bh + pad * 0.8) / h * 100:.2f}%;'
-                 f'--fs:{bh * 0.86 / w * 100:.3f}cqw;--bg:{hexc(bg)};--ink:{hexc(ink)}')
-        out += (f'<button type="button" class="trw" style="{style}" aria-label="{pt}: {en}" aria-pressed="false">'
-                f'<span class="trw-en" aria-hidden="true"><span class="trw-t">{en}</span></span></button>')
-    return f'<span class="trx">{out}</span>', ''
+    for (x0, y0, x1, y1), items in IMG_CARDS[fname]:
+        body = ''
+        for it in items:
+            if it[0] == 'pair':
+                body += f'<span class="tc-pair"><span class="tc-pt">{_h.escape(it[1])}</span><span class="tc-en">{_h.escape(it[2])}</span></span>'
+            else:
+                body += f'<span class="tc-{it[0]}">{_h.escape(it[1])}</span>'
+        label = ' '.join(it[-1] for it in items)
+        out += (f'<button type="button" class="tz" style="left:{x0}%;top:{y0}%;width:{x1 - x0}%;height:{y1 - y0}%" '
+                f'aria-label="{_h.escape(label)}"><template class="tz-card">{body}</template></button>')
+    return f'<span class="tzs">{out}</span>'
 
 
 _SIZES = {}
@@ -717,12 +719,11 @@ def build(name):
             box['style'] = (box.get('style', '').rstrip(';') + ';' + st).lstrip(';')
             box['data-fit'] = 'natural'
             fname = bimg.get('src', '').split('/')[-1].split('?')[0]
-            if lang_k == 'en' and fname in IMG_TRANSLATIONS:
-                pins, legend = translation_html(fname, w, h, IMG_PT_WORDS[fname])
+            if lang_k == 'en' and fname in IMG_CARDS:
+                pins = cards_html(fname)
                 box['data-tr'] = ''
-                box['style'] = box['style'] + f';--rows:{len(IMG_TRANSLATIONS[fname])}'
                 box.append(BeautifulSoup(pins, 'html.parser'))
-                bimg['alt'] = (bimg.get('alt') or '') + ' (' + ', '.join(t[4] for t in IMG_TRANSLATIONS[fname]) + ')'
+                bimg['alt'] = (bimg.get('alt') or '') + ' (' + ' '.join(it[-1] for _r, its in IMG_CARDS[fname] for it in its) + ')'
         hero = soup.find(attrs={'data-framer-name': 'Hero'})
         if hero is not None and hero.find('img') is not None:
             wh = img_size(hero.find('img').get('src'))
@@ -733,6 +734,11 @@ def build(name):
         if hero is not None and hero.find('img') is not None:
             himg = hero.find('img')
             himg['style'] = himg.get('style', '').rstrip(';') + ';view-transition-name:cover-' + VT[slug]
+    if mproj and lang_k == 'en' and soup.find(attrs={'data-tr': True}) is not None:
+        soup.body.append(BeautifulSoup(
+            '<div class="tr-hint" aria-hidden="true"><span class="tr-hint-d">Hover over the images to read them in English</span>'
+            '<span class="tr-hint-m">Tap the images to read them in English</span></div>'
+            '<div class="tr-card" role="tooltip" aria-hidden="true"></div>', 'html.parser'))
     if name in ('projects', 'en__projects'):
         grid = soup.select_one('.framer-4onkqf')
         if grid is not None:

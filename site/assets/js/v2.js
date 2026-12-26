@@ -548,41 +548,78 @@
   }
 })();
 
-/* Traduções nas imagens: a palavra vira a tradução no hover/toque.
-   Na primeira vez que a imagem aparece, todas se transformam e voltam, como uma demonstração. */
+/* Tradução das artes: card que segue o mouse (computador) ou abre no toque (celular) */
 (function () {
-  var boxes = document.querySelectorAll('[data-tr]');
-  if (!boxes.length) return;
+  var zones = Array.prototype.slice.call(document.querySelectorAll('.tz'));
+  var card = document.querySelector('.tr-card'), hint = document.querySelector('.tr-hint');
+  if (!zones.length || !card) return;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  function show(w, on) {
-    if (w.classList.contains('is-en') === on) return;
-    w.classList.toggle('is-en', on);
-    w.setAttribute('aria-pressed', String(on));
-    if (on && !reduce && window.psMutate) window.psMutate(w.querySelector('.trw-t'), 6);
-  }
-  boxes.forEach(function (box) {
-    var words = Array.prototype.slice.call(box.querySelectorAll('.trw'));
-    words.forEach(function (w) {
-      if (fine) {
-        w.addEventListener('mouseenter', function () { show(w, true); });
-        w.addEventListener('mouseleave', function () { show(w, false); });
-        w.addEventListener('focus', function () { show(w, true); });
-        w.addEventListener('blur', function () { show(w, false); });
-      } else {
-        w.addEventListener('click', function (e) { e.preventDefault(); show(w, !w.classList.contains('is-en')); });
-      }
-    });
-    if (!('IntersectionObserver' in window)) { box.classList.add('is-hinted'); return; }
-    var io = new IntersectionObserver(function (es) {
-      if (!es[0].isIntersecting) return;
-      io.disconnect();
-      words.forEach(function (w, i) {
-        setTimeout(function () { show(w, true); }, 500 + i * 180);
-        setTimeout(function () { if (!w.matches(':hover')) show(w, false); }, 2600 + i * 180);
+  var cur = null, mx = 0, my = 0, cx = 0, cy = 0, raf = 0, used = false;
+
+  function fill(z) {
+    card.innerHTML = z.querySelector('template').innerHTML;
+    if (!reduce && window.psMutate) {
+      // a chamada e o título entram passando pelas fontes da mutação; o texto corrido só aparece
+      card.querySelectorAll('.tc-k, .tc-t, .tc-en, .tc-c').forEach(function (el, i) {
+        setTimeout(function () { window.psMutate(el, 5); }, i * 40);
       });
-      setTimeout(function () { box.classList.add('is-hinted'); }, 2800 + words.length * 180);
-    }, { threshold: 0.6 });
-    io.observe(box);
+    }
+  }
+  function place(x, y, snap) {
+    var w = card.offsetWidth, h = card.offsetHeight, g = 22;
+    var tx = x + g, ty = y + g;
+    if (tx + w > innerWidth - 12) tx = x - w - g;
+    if (ty + h > innerHeight - 12) ty = Math.max(12, innerHeight - h - 12);
+    tx = Math.max(12, tx);
+    if (snap) { cx = tx; cy = ty; }
+    return [tx, ty];
+  }
+  function loop() {
+    var t = place(mx, my, false), k = reduce ? 1 : 0.18;
+    cx += (t[0] - cx) * k; cy += (t[1] - cy) * k;
+    card.style.transform = 'translate(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px)';
+    raf = cur ? requestAnimationFrame(loop) : 0;
+  }
+  function open(z, x, y) {
+    if (cur !== z) fill(z);
+    cur = z;
+    mx = x; my = y;
+    var t = place(x, y, true);
+    card.style.transform = 'translate(' + t[0] + 'px,' + t[1] + 'px)';
+    card.classList.add('is-on');
+    if (fine && !raf) raf = requestAnimationFrame(loop);
+    if (!used) { used = true; if (hint) hint.classList.add('is-quiet'); }
+  }
+  function close() { cur = null; card.classList.remove('is-on'); }
+
+  zones.forEach(function (z) {
+    if (fine) {
+      z.addEventListener('mouseenter', function (e) { open(z, e.clientX, e.clientY); });
+      z.addEventListener('mousemove', function (e) { mx = e.clientX; my = e.clientY; });
+      z.addEventListener('mouseleave', close);
+      z.addEventListener('focus', function () { var r = z.getBoundingClientRect(); open(z, r.left + r.width / 2, r.top + 40); });
+      z.addEventListener('blur', close);
+    } else {
+      z.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        if (cur === z) { close(); return; }
+        open(z, Math.min(e.clientX, innerWidth - 40) - 40, e.clientY - 20);
+      });
+    }
   });
+  if (!fine) {
+    document.addEventListener('click', function () { if (cur) close(); });
+    window.addEventListener('scroll', function () { if (cur) close(); }, { passive: true });
+  }
+
+  // aviso discreto enquanto houver imagem traduzível à vista
+  if (hint && 'IntersectionObserver' in window) {
+    var vis = new Set();
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) vis.add(e.target); else vis.delete(e.target); });
+      hint.classList.toggle('is-on', vis.size > 0);
+    }, { threshold: 0.35 });
+    document.querySelectorAll('[data-tr]').forEach(function (b) { io.observe(b); });
+  }
 })();

@@ -377,54 +377,72 @@ section.ab { padding-bottom: 0; }
   .ab-float { right: -6%; width: 34%; }
 }
 
-/* ---------- Tradução dos textos dentro das imagens (versão em inglês) ----------
-   Nada fica por cima do trabalho. Cada termo em português é um ponto sensível:
-   no hover (ou toque) a própria palavra se transforma na tradução, passando pelas
-   fontes da mutação, num remendo da cor do fundo e na cor da tinta da imagem.
-   Quando a imagem chega na tela, a transformação acontece uma vez, sozinha,
-   para mostrar que existe; depois volta ao original. */
-[data-tr] { container-type: inline-size; }
-.trx { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-.trw {
-  position: absolute;
+/* ---------- Tradução das artes (versão em inglês) ----------
+   Nada é desenhado sobre o trabalho. Cada peça da imagem é uma área sensível:
+   no computador, passar o mouse abre um card pequeno com a tradução, que segue o
+   cursor com um leve atraso (a pessoa escolhe onde deixá-lo enquanto lê) e some ao
+   sair. No celular, um toque abre o card e outro fecha. Um aviso discreto aparece
+   na base da tela só enquanto há uma imagem traduzível à vista. */
+[data-tr] { position: relative; }
+.tzs { position: absolute; inset: 0; z-index: 2; }
+.tz { position: absolute; padding: 0; border: 0; background: none; cursor: none; -webkit-tap-highlight-color: transparent; }
+.tz:focus-visible { outline: 1px solid #000; outline-offset: -1px; }
+
+.tr-card {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 70;
   display: flex;
-  align-items: center;
-  padding: 0 0.25em;
-  border: 0;
-  background: none;
-  font: 400 var(--fs) / 1 var(--ui);
-  letter-spacing: -0.005em;
-  color: var(--ink);
-  pointer-events: auto;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-/* pista discreta: um fio pontilhado sob a palavra original */
-.trw::after {
-  content: "";
-  position: absolute;
-  left: 0.25em;
-  right: 0.25em;
-  bottom: 0;
-  border-bottom: 1px dotted var(--ink);
-  opacity: 0;
-  transition: opacity 0.6s ease;
-}
-[data-tr].is-hinted .trw::after { opacity: 0.45; }
-.trw-en {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  padding: 0 0.25em;
+  flex-direction: column;
+  gap: 8px;
   width: max-content;
-  min-width: 100%;
-  background: var(--bg);
-  white-space: nowrap;
-  clip-path: inset(0 100% 0 0);
-  transition: clip-path 0.45s cubic-bezier(0.7, 0, 0.2, 1);
+  max-width: min(340px, calc(100vw - 32px));
+  padding: 16px 18px 17px;
+  background: #000;
+  color: #fff;
+  font-family: var(--ui);
+  pointer-events: none;
+  opacity: 0;
+  scale: 0.96;
+  transform-origin: 0 0;
+  transition: opacity 0.22s ease, scale 0.3s var(--ease-spring);
+  will-change: transform;
 }
-.trw.is-en .trw-en { clip-path: inset(0 0 0 0); }
-.trw.is-en::after { opacity: 0; }
-.trw:focus-visible { outline: 1px solid var(--ink); outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) { .trw-en { transition: none; } }
+.tr-card.is-on { opacity: 1; scale: 1; }
+.tc-k { font: italic 500 14px / 1.1 var(--serif); color: rgba(255, 255, 255, 0.6); }
+.tc-t { font: 700 24px / 1 var(--ui); letter-spacing: -0.035em; }
+.tc-l { font: italic 500 17px / 1.25 var(--serif); }
+.tc-p { font: 400 14.5px / 1.5 var(--ui); color: rgba(255, 255, 255, 0.86); letter-spacing: 0; }
+.tc-c { align-self: flex-start; margin-top: 4px; padding: 6px 12px 5px; border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 999px; font: 600 12px / 1 var(--ui); }
+.tc-pair { display: grid; grid-template-columns: auto auto; justify-content: space-between; align-items: baseline; gap: 24px; padding: 6px 0; border-top: 1px solid rgba(255, 255, 255, 0.14); }
+.tc-pair:first-child { border-top: 0; padding-top: 0; }
+.tc-pair:last-child { padding-bottom: 0; }
+.tc-pt { font: italic 500 15px / 1.2 var(--serif); color: rgba(255, 255, 255, 0.55); }
+.tc-en { font: 600 16px / 1.2 var(--ui); letter-spacing: -0.02em; text-align: right; }
+
+.tr-hint {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  z-index: 60;
+  translate: -50% 12px;
+  padding: 9px 15px 8px;
+  border-radius: 999px;
+  background: #000;
+  color: #fff;
+  font: 500 13px / 1 var(--ui);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease, translate 0.45s var(--ease-spring);
+}
+.tr-hint.is-on { opacity: 1; translate: -50% 0; }
+.tr-hint.is-quiet { opacity: 0; translate: -50% 12px; }
+.tr-hint-m { display: none; }
+@media (hover: none) {
+  .tr-hint-d { display: none; }
+  .tr-hint-m { display: inline; }
+  .tz { cursor: pointer; }
+}
+@media (prefers-reduced-motion: reduce) { .tr-card, .tr-hint { transition: opacity 0.2s ease; } }
