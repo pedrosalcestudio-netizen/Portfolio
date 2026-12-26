@@ -224,26 +224,33 @@ IMG_PT_WORDS = {
 
 
 def translation_html(fname, w, h, pt_words):
-    """Etiquetas discretas junto de cada termo, na cor (preto ou branco) que contrasta com a imagem ali."""
+    """Cada termo em português vira um ponto sensível: no hover (ou toque) a própria palavra
+    se transforma na tradução, num remendo da cor do fundo e na cor da tinta da imagem."""
     from PIL import Image
-    items = IMG_TRANSLATIONS[fname]
+    from collections import Counter
     with Image.open(os.path.join(OUT, 'assets', 'img', fname)) as im:
-        g = im.convert('L')
-    pins, legend = '', ''
-    for i, (x, y, bw, bh, en, pos) in enumerate(items):
-        if pos == 'right':
-            left, top, cls = (x + bw) / w * 100 + 0.9, (y + bh / 2) / h * 100, 'tr-pin tr-pin--r'
-            area = (x + bw, y, min(w, x + bw + 300), y + bh)
-        else:
-            left, top, cls = x / w * 100, (y + bh) / h * 100 + 0.5, 'tr-pin'
-            area = (x, y + bh, min(w, x + 300), min(h, y + bh + 50))
-        px = list(g.crop(area).getdata())
-        dark_bg = (sum(px) / max(1, len(px))) < 140
-        cls += ' tr-pin--w' if dark_bg else ''
-        pins += f'<li class="{cls}" style="left:{left:.2f}%;top:{top:.2f}%;--d:{i * 90}ms">{en}</li>'
-        legend += f'<li><span class="tr-pt">{pt_words[i]}</span><span class="tr-en">{en}</span></li>'
-    return (f'<ol class="tr" aria-label="Translation of the text in the image">{pins}</ol>',
-            f'<ol class="tr-legend" aria-hidden="true">{legend}</ol>')
+        rgb = im.convert('RGB')
+    out = ''
+    for (x, y, bw, bh, en, _pos), pt in zip(IMG_TRANSLATIONS[fname], pt_words):
+        pad = max(6, int(bh * 0.18))
+        ring = []
+        for box in ((x - pad, y - pad, x + bw + pad, y), (x - pad, y + bh, x + bw + pad, y + bh + pad),
+                    (x - pad, y, x, y + bh), (x + bw, y, x + bw + pad, y + bh)):
+            box = (max(0, box[0]), max(0, box[1]), min(w, box[2]), min(h, box[3]))
+            if box[2] > box[0] and box[3] > box[1]:
+                ring += list(rgb.crop(box).getdata())
+        key = Counter(tuple(v // 8 for v in c) for c in ring).most_common(1)[0][0]
+        same = [c for c in ring if tuple(v // 8 for v in c) == key]
+        bg = tuple(round(sum(c[i] for c in same) / len(same)) for i in range(3))
+        inside = list(rgb.crop((x, y, x + bw, y + bh)).getdata())
+        ink = max(inside, key=lambda c: sum((c[i] - bg[i]) ** 2 for i in range(3)))
+        hexc = lambda c: '#%02x%02x%02x' % tuple(c)
+        style = (f'left:{(x - pad * 0.6) / w * 100:.2f}%;top:{(y - pad * 0.4) / h * 100:.2f}%;'
+                 f'min-width:{(bw + pad * 1.2) / w * 100:.2f}%;height:{(bh + pad * 0.8) / h * 100:.2f}%;'
+                 f'--fs:{bh * 0.86 / w * 100:.3f}cqw;--bg:{hexc(bg)};--ink:{hexc(ink)}')
+        out += (f'<button type="button" class="trw" style="{style}" aria-label="{pt}: {en}" aria-pressed="false">'
+                f'<span class="trw-en" aria-hidden="true"><span class="trw-t">{en}</span></span></button>')
+    return f'<span class="trx">{out}</span>', ''
 
 
 _SIZES = {}
@@ -715,7 +722,6 @@ def build(name):
                 box['data-tr'] = ''
                 box['style'] = box['style'] + f';--rows:{len(IMG_TRANSLATIONS[fname])}'
                 box.append(BeautifulSoup(pins, 'html.parser'))
-                box.append(BeautifulSoup(legend, 'html.parser'))
                 bimg['alt'] = (bimg.get('alt') or '') + ' (' + ', '.join(t[4] for t in IMG_TRANSLATIONS[fname]) + ')'
         hero = soup.find(attrs={'data-framer-name': 'Hero'})
         if hero is not None and hero.find('img') is not None:

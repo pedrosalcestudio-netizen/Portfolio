@@ -548,13 +548,41 @@
   }
 })();
 
-/* Traduções nas imagens: entram quando a imagem já está na tela */
+/* Traduções nas imagens: a palavra vira a tradução no hover/toque.
+   Na primeira vez que a imagem aparece, todas se transformam e voltam, como uma demonstração. */
 (function () {
   var boxes = document.querySelectorAll('[data-tr]');
   if (!boxes.length) return;
-  if (!('IntersectionObserver' in window)) { boxes.forEach(function (b) { b.classList.add('is-in'); }); return; }
-  var io = new IntersectionObserver(function (es) {
-    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
-  }, { threshold: 0.45 });
-  boxes.forEach(function (b) { io.observe(b); });
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  function show(w, on) {
+    if (w.classList.contains('is-en') === on) return;
+    w.classList.toggle('is-en', on);
+    w.setAttribute('aria-pressed', String(on));
+    if (on && !reduce && window.psMutate) window.psMutate(w.querySelector('.trw-t'), 6);
+  }
+  boxes.forEach(function (box) {
+    var words = Array.prototype.slice.call(box.querySelectorAll('.trw'));
+    words.forEach(function (w) {
+      if (fine) {
+        w.addEventListener('mouseenter', function () { show(w, true); });
+        w.addEventListener('mouseleave', function () { show(w, false); });
+        w.addEventListener('focus', function () { show(w, true); });
+        w.addEventListener('blur', function () { show(w, false); });
+      } else {
+        w.addEventListener('click', function (e) { e.preventDefault(); show(w, !w.classList.contains('is-en')); });
+      }
+    });
+    if (!('IntersectionObserver' in window)) { box.classList.add('is-hinted'); return; }
+    var io = new IntersectionObserver(function (es) {
+      if (!es[0].isIntersecting) return;
+      io.disconnect();
+      words.forEach(function (w, i) {
+        setTimeout(function () { show(w, true); }, 500 + i * 180);
+        setTimeout(function () { if (!w.matches(':hover')) show(w, false); }, 2600 + i * 180);
+      });
+      setTimeout(function () { box.classList.add('is-hinted'); }, 2800 + words.length * 180);
+    }, { threshold: 0.6 });
+    io.observe(box);
+  });
 })();

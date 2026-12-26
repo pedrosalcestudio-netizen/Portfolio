@@ -378,46 +378,53 @@ section.ab { padding-bottom: 0; }
 }
 
 /* ---------- Tradução dos textos dentro das imagens (versão em inglês) ----------
-   Nota discreta logo abaixo (ou ao lado) de cada termo, com um fio fino à esquerda,
-   em preto ou branco conforme o fundo da imagem naquele ponto. Aparece quando a
-   imagem entra na tela. No celular, a tradução vai para uma legenda embaixo. */
+   Nada fica por cima do trabalho. Cada termo em português é um ponto sensível:
+   no hover (ou toque) a própria palavra se transforma na tradução, passando pelas
+   fontes da mutação, num remendo da cor do fundo e na cor da tinta da imagem.
+   Quando a imagem chega na tela, a transformação acontece uma vez, sozinha,
+   para mostrar que existe; depois volta ao original. */
 [data-tr] { container-type: inline-size; }
-.tr { position: absolute; inset: 0; z-index: 2; margin: 0; padding: 0; list-style: none; pointer-events: none; }
-.tr-pin {
+.trx { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.trw {
   position: absolute;
-  padding: 0.1em 0 0.1em 0.55em;
-  border-left: 1px solid currentColor;
-  color: #000;
-  font: 500 clamp(11px, 0.95cqw, 14px) / 1.15 var(--ui);
-  letter-spacing: 0;
-  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  padding: 0 0.25em;
+  border: 0;
+  background: none;
+  font: 400 var(--fs) / 1 var(--ui);
+  letter-spacing: -0.005em;
+  color: var(--ink);
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* pista discreta: um fio pontilhado sob a palavra original */
+.trw::after {
+  content: "";
+  position: absolute;
+  left: 0.25em;
+  right: 0.25em;
+  bottom: 0;
+  border-bottom: 1px dotted var(--ink);
   opacity: 0;
-  translate: 0 4px;
-  transition: opacity 0.6s ease var(--d, 0ms), translate 0.6s ease var(--d, 0ms);
+  transition: opacity 0.6s ease;
 }
-.tr-pin--w { color: #fff; }
-.tr-pin--r { translate: 0 calc(-50% + 4px); }
-[data-tr].is-in .tr-pin { opacity: 0.85; translate: 0 0; }
-[data-tr].is-in .tr-pin--r { translate: 0 -50%; }
-.tr-legend { display: none; }
-
-@media (max-width: 700px) {
-  .tr { display: none; }
-  [data-tr] { overflow: visible !important; margin-bottom: calc(var(--rows, 1) * 16px + 18px) !important; }
-  .tr-legend {
-    position: absolute;
-    top: calc(100% + 10px);
-    left: 0;
-    display: grid;
-    grid-template-columns: auto auto;
-    gap: 3px 16px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font: 400 12px / 1.3 var(--ui);
-  }
-  .tr-legend li { display: contents; }
-  .tr-pt { color: rgba(0, 0, 0, 0.45); }
-  .tr-en { color: #000; font-weight: 500; }
+[data-tr].is-hinted .trw::after { opacity: 0.45; }
+.trw-en {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 0.25em;
+  width: max-content;
+  min-width: 100%;
+  background: var(--bg);
+  white-space: nowrap;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.45s cubic-bezier(0.7, 0, 0.2, 1);
 }
-@media (prefers-reduced-motion: reduce) { .tr-pin { transition: none; } }
+.trw.is-en .trw-en { clip-path: inset(0 0 0 0); }
+.trw.is-en::after { opacity: 0; }
+.trw:focus-visible { outline: 1px solid var(--ink); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .trw-en { transition: none; } }
