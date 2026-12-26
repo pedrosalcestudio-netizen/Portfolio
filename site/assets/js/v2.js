@@ -568,15 +568,15 @@
   }
   function place(x, y, snap) {
     var w = card.offsetWidth, h = card.offsetHeight, g = 22;
-    var tx = x + g, ty = y + g;
-    if (tx + w > innerWidth - 12) {
-      // sem espaço à direita do cursor: o card pula para fora da peça, do lado esquerdo,
-      // para que a arte e a tradução fiquem visíveis ao mesmo tempo (pode cobrir a vizinha)
-      var zr = cur ? cur.getBoundingClientRect() : null;
-      tx = zr && zr.left - w - g >= 12 ? zr.left - w - g : x - w - g;
-    }
-    if (ty + h > innerHeight - 12) ty = Math.max(12, innerHeight - h - 12);
-    tx = Math.max(12, tx);
+    var vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
+    // o card sempre pende para o meio da página: peças da metade direita abrem o card
+    // à esquerda do mouse; as da metade esquerda, à direita. Em imagens largas, vale o lado do mouse.
+    var zr = cur ? cur.getBoundingClientRect() : null;
+    var ref = zr && zr.width < vw * 0.6 ? zr.left + zr.width / 2 : x;
+    var tx = ref > vw / 2 ? x - w - g : x + g;
+    var ty = y + g;
+    tx = Math.min(Math.max(12, tx), vw - w - 12);
+    if (ty + h > vh - 12) ty = Math.max(12, vh - h - 12);
     if (snap) { cx = tx; cy = ty; }
     return [tx, ty];
   }
