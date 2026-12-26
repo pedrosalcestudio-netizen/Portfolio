@@ -191,6 +191,27 @@ LANG_SCRIPT = ('<script>(function(){try{var l=localStorage.getItem("ps-lang"),p=
                'if(a)localStorage.setItem("ps-lang",a.getAttribute("hreflang")==="en"?"en":"pt")})}catch(x){}})()</script>')
 
 
+_SIZES = {}
+
+
+def img_size(src):
+    """Largura e altura reais de uma imagem do site (pelo arquivo)."""
+    if not src:
+        return None
+    if 'framerusercontent.com/images/' in src:
+        src = '/assets/img/' + src.split('/images/')[1].split('?')[0]
+    if not src.startswith('/assets/'):
+        return None
+    if src not in _SIZES:
+        try:
+            from PIL import Image
+            with Image.open(os.path.join(OUT, urllib.parse.unquote(src.split('?')[0]).lstrip('/'))) as im:
+                _SIZES[src] = im.size
+        except Exception:
+            _SIZES[src] = None
+    return _SIZES[src]
+
+
 def head_tags(soup, name, lang):
     head = soup.head
     for t in head.find_all('meta'):
@@ -619,7 +640,27 @@ def build(name):
                 ptx.append(BeautifulSoup(mix(lang_k, slug), 'html.parser'))
                 ptx['class'] = ptx['class'] + ['ptitle']
                 ptx['data-mutate'] = 'in'
+        # Enquadramento: cada imagem do projeto aparece inteira, na proporção dela
+        for box in soup.find_all('div', attrs={'data-framer-name': 'Image'}):
+            if box.find_parent(attrs={'data-framer-name': 'Hero'}) is not None:
+                continue
+            bimg = box.find('img')
+            wh = img_size(bimg.get('src')) if bimg is not None else None
+            if not wh:
+                continue
+            w, h = wh
+            st = f'aspect-ratio:{w}/{h};height:auto'
+            if h > w * 1.05:   # vertical: limita a altura à tela e centraliza
+                st += f';width:min(100%,calc(88vh*{w}/{h}));justify-self:center;margin-inline:auto'
+            box['style'] = (box.get('style', '').rstrip(';') + ';' + st).lstrip(';')
+            box['data-fit'] = 'natural'
         hero = soup.find(attrs={'data-framer-name': 'Hero'})
+        if hero is not None and hero.find('img') is not None:
+            wh = img_size(hero.find('img').get('src'))
+            if wh:
+                hero['style'] = (hero.get('style', '').rstrip(';') +
+                                 f';height:auto;aspect-ratio:{wh[0]}/{wh[1]};max-height:88svh').lstrip(';')
+                hero['data-fit'] = 'natural'
         if hero is not None and hero.find('img') is not None:
             himg = hero.find('img')
             himg['style'] = himg.get('style', '').rstrip(';') + ';view-transition-name:cover-' + VT[slug]
